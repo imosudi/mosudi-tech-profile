@@ -75,41 +75,106 @@
     </div>
 
     {% if project.episodes %}
+    {% set video_episodes = project.episodes | selectattr('video_file', 'defined') | selectattr('video_file') | list %}
     <div class="row justify-content-center mb-5">
       <div class="col-lg-10">
         <div class="card border-0 shadow-sm">
           <div class="card-body p-4">
             <h2 class="h5 fw-semibold text-primary mb-3">Featured Episodes &amp; Releases</h2>
-            <div class="list-group list-group-flush">
-              {% for ep in project.episodes %}
-              <article class="list-group-item px-0 py-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
-                  <h3 class="h5 fw-semibold mb-0">{{ ep.title }}</h3>
-                  <span class="small text-muted">{{ ep.date }} · {{ ep.format }}</span>
-                </div>
-                <p class="small text-muted mb-3">{{ ep.summary }}</p>
 
-                {% if ep.video_file %}
-                <div class="mb-3">
-                  <video controls preload="metadata" class="w-100 rounded-3 shadow-sm bg-dark" style="max-height: 480px;">
-                    <source src="{{ url_for('static', filename=ep.video_file) }}" type="video/mp4">
-                    Your browser does not support embedded video playback.
-                    <a href="{{ url_for('static', filename=ep.video_file) }}" download>Download the MP4 video</a>.
-                  </video>
-                  <div class="mt-2">
-                    <a href="{{ url_for('static', filename=ep.video_file) }}" download class="btn btn-sm btn-outline-secondary">
-                      <i class="bi bi-download me-1" aria-hidden="true"></i>Download MP4
-                    </a>
+            {% if video_episodes %}
+            {% set first_ep = video_episodes[0] %}
+            <div class="mb-4 p-3 bg-light rounded-3 border" id="episodePlayerPanel">
+              <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                <h3 class="h5 fw-semibold mb-0" id="activeEpisodeTitle">{{ first_ep.title }}</h3>
+                <span class="small text-muted" id="activeEpisodeMeta">{{ first_ep.date }} · {{ first_ep.format }}</span>
+              </div>
+              <p class="small text-muted mb-3" id="activeEpisodeSummary">{{ first_ep.summary }}</p>
+
+              <video id="episodeVideoPlayer" controls preload="metadata" class="w-100 rounded-3 shadow-sm bg-dark" style="max-height: 480px;">
+                <source id="episodeVideoSource" src="{{ url_for('static', filename=first_ep.video_file) }}" type="video/mp4">
+                Your browser does not support embedded video playback.
+                <a id="episodeFallbackDownload" href="{{ url_for('static', filename=first_ep.video_file) }}" download>Download the MP4 video</a>.
+              </video>
+
+              <div class="mt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <a id="episodeDownloadBtn" href="{{ url_for('static', filename=first_ep.video_file) }}" download class="btn btn-sm btn-outline-secondary">
+                  <i class="bi bi-download me-1" aria-hidden="true"></i>Download MP4
+                </a>
+                <span class="small text-muted">Select an episode below to switch video.</span>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="list-group list-group-flush" id="episodeList">
+              {% for ep in project.episodes %}
+              <div class="list-group-item px-0 py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                  <div>
+                    <h3 class="h6 fw-semibold mb-0">{{ ep.title }}</h3>
+                    <span class="small text-muted">{{ ep.date }} · {{ ep.format }}</span>
                   </div>
+                  {% if ep.video_file %}
+                  <button type="button"
+                          class="btn btn-sm {% if video_episodes and ep.title == video_episodes[0].title %}btn-primary{% else %}btn-outline-primary{% endif %} episode-select-btn"
+                          data-title="{{ ep.title }}"
+                          data-meta="{{ ep.date }} · {{ ep.format }}"
+                          data-summary="{{ ep.summary }}"
+                          data-video-url="{{ url_for('static', filename=ep.video_file) }}"
+                          aria-pressed="{{ 'true' if video_episodes and ep.title == video_episodes[0].title else 'false' }}">
+                    <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Watch Episode
+                  </button>
+                  {% endif %}
                 </div>
-                {% endif %}
-              </article>
+                <p class="small text-muted mb-0 mt-1">{{ ep.summary }}</p>
+              </div>
               {% endfor %}
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    {% if video_episodes %}
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const player = document.getElementById("episodeVideoPlayer");
+      const source = document.getElementById("episodeVideoSource");
+      const titleEl = document.getElementById("activeEpisodeTitle");
+      const metaEl = document.getElementById("activeEpisodeMeta");
+      const summaryEl = document.getElementById("activeEpisodeSummary");
+      const downloadBtn = document.getElementById("episodeDownloadBtn");
+      const fallbackLink = document.getElementById("episodeFallbackDownload");
+      const buttons = document.querySelectorAll(".episode-select-btn");
+
+      if (!player || !source || buttons.length === 0) return;
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", function () {
+          const url = btn.getAttribute("data-video-url");
+          if (!url) return;
+
+          player.pause();
+          source.setAttribute("src", url);
+          player.load();
+
+          if (titleEl) titleEl.textContent = btn.getAttribute("data-title") || "";
+          if (metaEl) metaEl.textContent = btn.getAttribute("data-meta") || "";
+          if (summaryEl) summaryEl.textContent = btn.getAttribute("data-summary") || "";
+          if (downloadBtn) downloadBtn.setAttribute("href", url);
+          if (fallbackLink) fallbackLink.setAttribute("href", url);
+
+          buttons.forEach(other => {
+            const isCurrent = other === btn;
+            other.classList.toggle("btn-primary", isCurrent);
+            other.classList.toggle("btn-outline-primary", !isCurrent);
+            other.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+          });
+        });
+      });
+    });
+    </script>
+    {% endif %}
     {% endif %}
 
     <div class="row justify-content-center mb-5">

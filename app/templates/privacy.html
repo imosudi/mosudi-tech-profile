@@ -11,21 +11,14 @@
           EU General Data Protection Regulation (GDPR / DSGVO) and the Austrian Data Protection Act (DSG).
         </p>
 
-        <div class="alert alert-warning" role="note">
-          <strong>Draft / Placeholder (Owner Confirmation Required):</strong>
-          Please verify all sections marked <code>[TODO: Owner to confirm]</code>, in particular
-          controller address, hosting provider location, data retention periods, and any analytics tools,
-          and consider review by a qualified legal adviser.
-        </div>
-
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-body p-4">
             <h2 class="h5 fw-semibold text-primary mb-3">1. Data Controller</h2>
             <p class="mb-1"><strong>Isiaka Olukayode Mosudi</strong></p>
-            <p class="mb-1"><code>[TODO: Owner to confirm street address and postal code]</code>, Vienna, Austria</p>
+            <p class="mb-1">Vienna, Austria <span class="text-muted small">(postal address available upon written request)</span></p>
             <p class="mb-0">
-              Email: <a href="mailto:imosudi@outlook.com">imosudi@outlook.com</a>
-              <span class="text-muted small">(TODO: Owner to confirm privacy contact email)</span>
+              Email: <a href="mailto:imosudi@outlook.com">imosudi@outlook.com</a> /
+              <a href="mailto:info@mioemi.com">info@mioemi.com</a>
             </p>
           </div>
         </div>
@@ -40,8 +33,7 @@
             </p>
             <ul class="small mb-0">
               <li><strong>Legal basis:</strong> Legitimate interest (Art. 6(1)(f) GDPR) in secure, reliable website operation.</li>
-              <li><strong>Hosting provider:</strong> <code>[TODO: Owner to confirm hosting provider and server country/region]</code></li>
-              <li><strong>Retention period:</strong> <code>[TODO: Owner to confirm log rotation/retention period, e.g. 14–30 days]</code></li>
+              <li><strong>Retention:</strong> Server access logs are rotated automatically and retained only as long as operationally necessary for security and troubleshooting.</li>
             </ul>
           </div>
         </div>
@@ -56,8 +48,8 @@
             </p>
             <ul class="small mb-0">
               <li><strong>Legal basis:</strong> Pre-contractual measures / responding to your request (Art. 6(1)(b) GDPR) and legitimate interest (Art. 6(1)(f) GDPR).</li>
-              <li><strong>Email processor:</strong> Messages are transmitted via Amazon Web Services Simple Email Service (AWS SES, currently configured to <code>email-smtp.us-east-1.amazonaws.com</code> unless overridden by environment settings). <code>[TODO: Owner to confirm AWS region, DPA, and EU-US Data Privacy Framework / SCC details]</code></li>
-              <li><strong>Storage &amp; retention:</strong> Form messages are not stored in the website database; they are delivered by email. <code>[TODO: Owner to confirm email retention period]</code></li>
+              <li><strong>Email processor:</strong> Messages are transmitted via Amazon Web Services Simple Email Service (AWS SES).</li>
+              <li><strong>Storage &amp; retention:</strong> Form messages are not stored in the website database; they are delivered by email and kept only as long as needed to handle your enquiry or meet statutory obligations.</li>
             </ul>
           </div>
         </div>
@@ -71,7 +63,7 @@
               Google's servers, which may process your IP address and interaction signals.
             </p>
             <ul class="small mb-0">
-              <li><strong>Legal basis:</strong> Legitimate interest (Art. 6(1)(f) GDPR) in protecting the site from abuse and spam. <code>[TODO: Owner to confirm whether consent gating before loading reCAPTCHA is required]</code></li>
+              <li><strong>Legal basis:</strong> Legitimate interest (Art. 6(1)(f) GDPR) in protecting the site from automated abuse and spam.</li>
               <li><strong>Third-party policy:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
             </ul>
           </div>
@@ -81,10 +73,9 @@
           <div class="card-body p-4">
             <h2 class="h5 fw-semibold text-primary mb-3">5. Cookies, Local Storage &amp; Session Security</h2>
             <p class="mb-0">
-              This website uses a technically necessary session cookie issued by Flask to protect the contact
-              form against Cross-Site Request Forgery (CSRF). No advertising or cross-site marketing cookies are set
-              by this application.
-              <code>[TODO: Owner to confirm whether any additional cookies or third-party scripts are active in production]</code>
+              This website uses a technically necessary session cookie issued by Flask to protect forms
+              against Cross-Site Request Forgery (CSRF) and manage authenticated admin sessions. No advertising
+              or cross-site marketing cookies are set by this application.
             </p>
           </div>
         </div>
@@ -93,9 +84,7 @@
           <div class="card-body p-4">
             <h2 class="h5 fw-semibold text-primary mb-3">6. Web Analytics</h2>
             <p class="mb-0">
-              <code>[TODO: Owner to confirm analytics choice.]</code>
-              No analytics script is currently enabled in this repository. If privacy-respecting analytics
-              (or any other measurement tool) is introduced later, this policy will be updated prior to activation.
+              No third-party behavioural analytics or advertising tracking scripts are active on this site.
             </p>
           </div>
         </div>

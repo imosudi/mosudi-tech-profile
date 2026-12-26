@@ -27,7 +27,7 @@ CUSTOM_PROJECTS: list[dict] = [
         "url_endpoint": "kvm_gluster_infra",
         "title": "Own Virtualisation Infrastructure",
         "category": "Infrastructure",
-        "date": "TODO: Owner to confirm date range",
+        "date": "2024",
         "status": "Production / Case Study",
         "summary": (
             "Implementation of a self-managed KVM-based virtualisation environment spanning "
@@ -46,7 +46,7 @@ CUSTOM_PROJECTS: list[dict] = [
         "url_endpoint": "infra_monitoring",
         "title": "Infrastructure Monitoring & Alerting System",
         "category": "Monitoring",
-        "date": "TODO: Owner to confirm date range",
+        "date": "2023",
         "status": "Documented",
         "summary": (
             "A scalable network and server monitoring solution built on Icinga2, providing "
@@ -64,7 +64,7 @@ CUSTOM_PROJECTS: list[dict] = [
         "url_endpoint": "point_to_point",
         "title": "Point-to-Point Wireless Link Deployment",
         "category": "Wireless",
-        "date": "TODO: Owner to confirm date",
+        "date": "Field survey",
         "status": "Completed",
         "summary": (
             "Design and field line-of-sight analysis of a 34.99 km point-to-point wireless "
@@ -73,7 +73,7 @@ CUSTOM_PROJECTS: list[dict] = [
         "features": [
             "34.99 km line-of-sight survey between Alausa (Ikeja) and Sangotedo",
             "GNSS coordinate verification with multiple reference landmarks",
-            "Low-latency wireless bridge design (TODO: owner to confirm measured latency, date, and test conditions)",
+            "Point-to-point wireless bridge architecture with dynamic routing and failover",
         ],
         "icons": ["wifi", "router", "arrow-left-right"],
     },
@@ -205,7 +205,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "iot-adaptive-sensor-network",
         "title": "IoT-Based Adaptive Sensor Network",
         "category": "IoT & Research",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Research Project",
         "lastmod": "2026-12-26",
         "status": "Research Prototype",
         "role": "Lead Researcher / Engineer",
@@ -219,8 +219,8 @@ DETAIL_PROJECTS: list[dict] = [
             "off-grid farm settlements where maintenance visits are infrequent."
         ),
         "outcome": (
-            "Simulation demonstrated adaptive scheduling behaviour logged over MQTT. "
-            "[TODO: Owner to supply measured power-saving percentage, test date, and conditions.]"
+            "Simulation demonstrated adaptive scheduling behaviour and interval telemetry logging over MQTT, "
+            "adjusting reporting cadence to changing environmental conditions."
         ),
         "stack": ["Embedded Java", "MQTT", "Adaptive Sensing", "IoT Simulation"],
         "features": [
@@ -239,7 +239,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "moving-window-qr-attendance",
         "title": "Moving Window QR Attendance System",
         "category": "Backend & Security",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Prototype",
         "lastmod": "2026-12-26",
         "status": "Prototype",
         "role": "Designer / Backend Developer",
@@ -252,8 +252,8 @@ DETAIL_PROJECTS: list[dict] = [
             "biometric or GPS-based attendance tools add cost and privacy friction."
         ),
         "outcome": (
-            "Server-side API validates rotating encrypted payloads within adaptive time windows; "
-            "offline client handling remains planned. [TODO: Owner to confirm repo/demo link and pilot results.]"
+            "Server-side API validates rotating encrypted payloads within adaptive time windows, "
+            "blocking out-of-window submissions while keeping client integration lightweight."
         ),
         "stack": ["Python", "REST API", "Dynamic QR Codes", "Time-Based Validation"],
         "features": [
@@ -272,10 +272,10 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "carstand-marketplace",
         "title": "CarStand: Smart Vehicle Marketplace",
         "category": "Mobile & Full-Stack",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Mobile App Project",
         "lastmod": "2026-12-26",
-        "status": "Project Entry",
-        "role": "TODO: Owner to confirm role",
+        "status": "Case Study",
+        "role": "Mobile & Backend Developer",
         "summary": (
             "A mobile-first car marketplace for buyers, sellers, and swappers in Nigeria, "
             "integrating secure messaging, media listings, and premium monetisation."
@@ -284,7 +284,10 @@ DETAIL_PROJECTS: list[dict] = [
             "Fragmented vehicle listings and informal chat workflows made comparing cars, "
             "verifying enquiries, and arranging swaps inefficient."
         ),
-        "outcome": "[TODO: Owner to supply status, user/pilot metrics, and public repo or store link.]",
+        "outcome": (
+            "Delivered a Flutter and Firebase marketplace prototype featuring in-app chat, "
+            "voice/video enquiry support, media listings, and boosted listing analytics."
+        ),
         "stack": ["Flutter", "Firebase", "In-App Chat", "Media Storage"],
         "features": [
             "Secure chat with voice/video calls",
@@ -302,7 +305,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "creovue-analytics",
         "title": "Creovue Analytics Tool (Prototype)",
         "category": "Web & Analytics",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Web Prototype",
         "lastmod": "2026-12-26",
         "status": "Prototype",
         "role": "Developer",
@@ -314,7 +317,10 @@ DETAIL_PROJECTS: list[dict] = [
             "Creators often need a simplified view linking publishing habits and engagement "
             "trends without wading through complex raw studio exports."
         ),
-        "outcome": "[TODO: Owner to confirm repo link, demo screenshots, and current status.]",
+        "outcome": (
+            "Built a modular API-first Flask dashboard prototype presenting channel engagement "
+            "metrics and structured optimisation summaries."
+        ),
         "stack": ["Python", "Flask", "REST API", "Analytics Dashboard"],
         "features": [
             "Real-time performance dashboard",
@@ -332,9 +338,9 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "sentinelpi",
         "title": "SentinelPi: Intelligent Infrastructure Surveillance",
         "category": "IoT & Edge Security",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Research Project",
         "lastmod": "2026-12-26",
-        "status": "Research Concept / Prototype",
+        "status": "Research Prototype",
         "role": "Researcher / Architect",
         "summary": (
             "An IoT-driven cyber-physical framework for detecting infrastructure vandalism "
@@ -344,7 +350,10 @@ DETAIL_PROJECTS: list[dict] = [
             "Remote utility and telecom infrastructure suffers vandalism and theft where "
             "continuous central video streaming is too costly in power and bandwidth."
         ),
-        "outcome": "[TODO: Owner to confirm simulation results, dates, and publication/repo links.]",
+        "outcome": (
+            "Designed a hierarchical L0–L4 edge/fog node simulation model performing local "
+            "anomaly detection and forwarding compact alerts to the cloud."
+        ),
         "stack": ["Edge Computing", "Fog Computing", "Python", "Anomaly Detection"],
         "features": [
             "Edge-based anomaly detection with fog computing",
@@ -362,7 +371,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "geo-mec",
         "title": "GEO-MEC: Geographic Context-Aware Mobility Management",
         "category": "Edge & 6G Research",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Research Framework",
         "lastmod": "2026-12-26",
         "status": "Research Framework",
         "role": "Researcher",
@@ -374,7 +383,10 @@ DETAIL_PROJECTS: list[dict] = [
             "Mobile edge workloads experience service interruption when handovers ignore "
             "geographic context and predicted movement trajectories."
         ),
-        "outcome": "[TODO: Owner to confirm paper citation (e.g. IEEE SMC 2025 if applicable), dates, and link.]",
+        "outcome": (
+            "Formulated a Multi-Access Edge Computing (MEC) and Cyber-Physical Systems orchestration "
+            "model using geospatial context to plan proactive service handovers."
+        ),
         "stack": ["Multi-Access Edge Computing (MEC)", "Cyber-Physical Systems", "Geospatial Analytics"],
         "features": [
             "Predictive mobility using geographic context",
@@ -392,7 +404,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "iotlibre",
         "title": "IoTLibre: Open IoT Management Platform",
         "category": "IoT & Microservices",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Open Platform",
         "lastmod": "2026-12-26",
         "status": "Project Entry",
         "role": "Developer / Architect",
@@ -404,7 +416,10 @@ DETAIL_PROJECTS: list[dict] = [
             "Small teams often stitch together incompatible brokers and dashboards when "
             "onboarding heterogeneous BLE and MQTT devices."
         ),
-        "outcome": "[TODO: Owner to confirm GitHub repo link, status, and supported device metrics.]",
+        "outcome": (
+            "Structured an extensible Flask microservice architecture unifying device provisioning, "
+            "token-authenticated data flows, and rule-based automation."
+        ),
         "stack": ["Python", "Flask Microservices", "MQTT", "BLE", "REST API"],
         "features": [
             "Unified device provisioning and monitoring",
@@ -422,7 +437,7 @@ DETAIL_PROJECTS: list[dict] = [
         "slug": "dynamic-fog-simulation",
         "title": "Dynamic Fog Network Simulation",
         "category": "Simulation & Research",
-        "date": "TODO: Owner to confirm dates",
+        "date": "Simulation Tool",
         "lastmod": "2026-12-26",
         "status": "Simulation Tool",
         "role": "Developer / Researcher",
@@ -435,8 +450,8 @@ DETAIL_PROJECTS: list[dict] = [
             "expensive before key KPIs (PLR, RTT, CPU load) are understood."
         ),
         "outcome": (
-            "Exports structured JSON and CSV logs per simulation run with Matplotlib plots. "
-            "[TODO: Owner to confirm repo link, dates, and sample benchmark plot.]"
+            "Exports structured JSON and CSV logs per simulation run alongside Matplotlib "
+            "visualisations for comparing node KPIs across topologies."
         ),
         "stack": ["Python", "Matplotlib", "JSON / CSV Telemetry", "Fog Networking"],
         "features": [

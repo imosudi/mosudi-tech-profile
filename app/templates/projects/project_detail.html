@@ -74,6 +74,29 @@
       </div>
     </div>
 
+    {% if project.episodes %}
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">Featured Episodes &amp; Releases</h2>
+            <div class="list-group list-group-flush">
+              {% for ep in project.episodes %}
+              <div class="list-group-item px-0 py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
+                  <h3 class="h6 fw-semibold mb-0">{{ ep.title }}</h3>
+                  <span class="small text-muted">{{ ep.date }} · {{ ep.format }}</span>
+                </div>
+                <p class="small text-muted mb-0">{{ ep.summary }}</p>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
     <div class="row justify-content-center mb-5">
       <div class="col-lg-10">
         <div class="card border-0 shadow-sm">
@@ -119,7 +142,7 @@
                   {% endif %}
                   {% if project.demo_url %}
                   <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Live Demo / Feed
+                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ project.demo_label or 'Live Demo / Feed' }}
                   </a>
                   {% endif %}
                 </div>

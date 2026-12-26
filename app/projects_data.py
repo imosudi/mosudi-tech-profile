@@ -129,32 +129,73 @@ DETAIL_PROJECTS: list[dict] = [
     {
         "slug": "inside-digital-systems",
         "title": "Inside Digital Systems",
-        "category": "Podcast & Technical Media",
-        "date": "2026 (active)",
+        "category": "Podcast & Educational Media",
+        "date": "December 2026 (weekly Wednesdays, Vienna time)",
         "lastmod": "2026-12-26",
-        "status": "Owner to confirm feed & episodes",
-        "role": "Host / Creator",
+        "status": "Active",
+        "role": "Creator, Host & Educator",
         "summary": (
-            "Podcast and technical deep-dives exploring how networks, Linux servers, and digital "
-            "systems behave in practice. [TODO: Owner to confirm podcast feed URL and episode titles.]"
+            "Internet infrastructure, networking, AI and distributed systems explained from first "
+            "principles. Inside Digital Systems breaks down how real-world digital and physical "
+            "systems behave — in plain, accessible British English with concrete analogies for "
+            "students, technicians, SME owners, and curious non-specialists."
         ),
         "problem": (
-            "Bridging textbook theory and day-to-day infrastructure engineering with concise, "
-            "practitioner-focused audio explanations."
+            "Infrastructure, networking, and edge-computing concepts are often buried in jargon "
+            "or abstract theory, making it hard to connect underlying mechanisms to real-world consequences."
         ),
-        "outcome": "[TODO: Owner to add published episode titles, RSS/feed link, and release dates.]",
-        "stack": ["Podcast / RSS", "Systems Engineering", "Infrastructure"],
+        "outcome": (
+            "Active public RSS podcast feed publishing weekly 6–8 minute episodes on Wednesday "
+            "evenings (Vienna time), alongside horizontal webcast videos, concise vertical shorts, "
+            "and educational systems-thinking videos."
+        ),
+        "stack": [
+            "Public RSS Podcast Feed",
+            "First-Principles Systems Education",
+            "Webcast Videos (1280×720)",
+            "Short-Form Video (9:16)",
+        ],
         "features": [
-            "Dedicated landing page ready for RSS feed link and podcast platforms",
-            "Structured slot for episode titles, notes, and transcripts",
-            "Cross-linked from homepage proof section for engineers and readers",
+            "Weekly 6–8 minute podcast episodes covering networking, IoT/edge, AI mechanics, and distributed systems",
+            "Plain-language explanations with concrete analogies (e.g. MQTT broker as post office)",
+            "Companion webcast videos and systems-thinking explainers reusing real-world examples",
         ],
         "icons": ["broadcast", "mic", "rss"],
+        "episodes": [
+            {
+                "title": "Why Edge AI Must Stay Cool",
+                "date": "23 December 2026",
+                "format": "Podcast episode & webcast",
+                "summary": (
+                    "Edge versus cloud trade-offs: latency, offline reliability, bandwidth, privacy, "
+                    "heat in sealed enclosures, explicit failure, and hybrid edge/cloud architecture."
+                ),
+            },
+            {
+                "title": "MQTT — How Small Devices Talk Without Shouting",
+                "date": "26 December 2026",
+                "format": "Podcast episode & short sample",
+                "summary": (
+                    "Publish/subscribe messaging, the broker-as-post-office analogy, lightweight framing, "
+                    "keep-alive and last-will messages, QoS 0/1/2, and edge devices reporting home."
+                ),
+            },
+            {
+                "title": "Chicken Coop and Fish Pond — An Integrated Farm System",
+                "date": "26 December 2026",
+                "format": "Educational video (5 min)",
+                "summary": (
+                    "Using a real-world integrated farm to teach systems thinking: producers, processors, "
+                    "consumers, feedback loops, limits, and failure."
+                ),
+            },
+        ],
         "repo_url": None,
-        "demo_url": None,
+        "demo_url": "https://muse.ai/podcasts/feed/580222428518505/7350bfb0-30f1-4af4-a027-76d370bf4790",
+        "demo_label": "Public Podcast RSS Feed",
         "image": None,
         "image_alt": None,
-        "owner_todo": "Confirm Inside Digital Systems RSS feed URL, listening links, and published episode titles.",
+        "owner_todo": None,
     },
     {
         "slug": "iot-adaptive-sensor-network",

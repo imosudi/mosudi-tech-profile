@@ -146,14 +146,18 @@
           <i class="bi bi-broadcast fs-2 text-danger" aria-hidden="true"></i>
           <h3 class="h6 fw-bold mt-3">Inside Digital Systems</h3>
           <p class="small text-muted flex-grow-1 mb-2">
-            Podcast and technical notes exploring how digital systems work under the hood.
-            <span class="d-block mt-1 fst-italic">
-              [TODO: Owner to confirm podcast feed URL and featured episode titles.]
-            </span>
+            Internet infrastructure, networking, AI and distributed systems explained from first principles.
+            Weekly 6–8 minute episodes including <em>Why Edge AI Must Stay Cool</em> and
+            <em>MQTT — How Small Devices Talk Without Shouting</em>.
           </p>
-          <a href="{{ url_for('project_detail', slug='inside-digital-systems') }}" class="small fw-semibold text-decoration-none">
-            View episode slot &rarr;
-          </a>
+          <div class="d-flex flex-wrap gap-3 small fw-semibold">
+            <a href="{{ url_for('project_detail', slug='inside-digital-systems') }}" class="text-decoration-none">
+              Episodes &amp; details &rarr;
+            </a>
+            <a href="https://muse.ai/podcasts/feed/580222428518505/7350bfb0-30f1-4af4-a027-76d370bf4790" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-danger">
+              <i class="bi bi-rss me-1" aria-hidden="true"></i>RSS Feed
+            </a>
+          </div>
         </div>
       </div>
     </div>

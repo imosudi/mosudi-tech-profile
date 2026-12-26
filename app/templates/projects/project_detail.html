@@ -84,6 +84,7 @@
 
             {% if video_episodes %}
             {% set first_ep = video_episodes[0] %}
+            {% set first_video_src = first_ep.video_file if first_ep.video_file.startswith(('http://', 'https://')) else url_for('static', filename=first_ep.video_file) %}
             <div class="mb-4 p-3 bg-light rounded-3 border" id="episodePlayerPanel">
               <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
                 <h3 class="h5 fw-semibold mb-0" id="activeEpisodeTitle">{{ first_ep.title }}</h3>
@@ -92,13 +93,13 @@
               <p class="small text-muted mb-3" id="activeEpisodeSummary">{{ first_ep.summary }}</p>
 
               <video id="episodeVideoPlayer" controls preload="metadata" class="w-100 rounded-3 shadow-sm bg-dark" style="max-height: 480px;">
-                <source id="episodeVideoSource" src="{{ url_for('static', filename=first_ep.video_file) }}" type="video/mp4">
+                <source id="episodeVideoSource" src="{{ first_video_src }}" type="video/mp4">
                 Your browser does not support embedded video playback.
-                <a id="episodeFallbackDownload" href="{{ url_for('static', filename=first_ep.video_file) }}" download>Download the MP4 video</a>.
+                <a id="episodeFallbackDownload" href="{{ first_video_src }}" download>Download the MP4 video</a>.
               </video>
 
               <div class="mt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <a id="episodeDownloadBtn" href="{{ url_for('static', filename=first_ep.video_file) }}" download class="btn btn-sm btn-outline-secondary">
+                <a id="episodeDownloadBtn" href="{{ first_video_src }}" download class="btn btn-sm btn-outline-secondary">
                   <i class="bi bi-download me-1" aria-hidden="true"></i>Download MP4
                 </a>
                 <span class="small text-muted">Select an episode below to switch video.</span>
@@ -115,12 +116,13 @@
                     <span class="small text-muted">{{ ep.date }} · {{ ep.format }}</span>
                   </div>
                   {% if ep.video_file %}
+                  {% set ep_video_src = ep.video_file if ep.video_file.startswith(('http://', 'https://')) else url_for('static', filename=ep.video_file) %}
                   <button type="button"
                           class="btn btn-sm {% if video_episodes and ep.title == video_episodes[0].title %}btn-primary{% else %}btn-outline-primary{% endif %} episode-select-btn"
                           data-title="{{ ep.title }}"
                           data-meta="{{ ep.date }} · {{ ep.format }}"
                           data-summary="{{ ep.summary }}"
-                          data-video-url="{{ url_for('static', filename=ep.video_file) }}"
+                          data-video-url="{{ ep_video_src }}"
                           aria-pressed="{{ 'true' if video_episodes and ep.title == video_episodes[0].title else 'false' }}">
                     <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Watch Episode
                   </button>

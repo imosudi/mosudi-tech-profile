@@ -63,7 +63,7 @@
 
           <div class="mb-3">
             {{ form.video_file.label(class="form-label fw-semibold") }}
-            {{ form.video_file(class="form-control", list="existingVideos", placeholder="videos/episode.mp4") }}
+            {{ form.video_file(class="form-control", list="existingVideos", placeholder="https://muse.ai/files/.../episode.mp4 or videos/episode.mp4") }}
             {% if available_videos %}
             <datalist id="existingVideos">
               {% for v in available_videos %}
@@ -71,8 +71,12 @@
               {% endfor %}
             </datalist>
             <div class="form-text">
-              Existing files in <code>static/videos/</code>:
+              Paste a direct <code>https://</code> MP4/RSS media URL, or pick a local file in <code>static/videos/</code>:
               {% for v in available_videos %}<code>{{ v }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+            </div>
+            {% else %}
+            <div class="form-text">
+              Paste a direct <code>https://</code> MP4/RSS media URL, or a relative path under <code>static/</code>.
             </div>
             {% endif %}
             {% if form.video_file.errors %}

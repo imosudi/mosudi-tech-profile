@@ -41,7 +41,7 @@ class PodcastEpisode(db.Model):
     date_label = db.Column(db.String(80), nullable=False)
     format_label = db.Column(db.String(80), nullable=False, default="Podcast episode & webcast")
     summary = db.Column(db.Text, nullable=False)
-    video_file = db.Column(db.String(255), nullable=True)
+    video_file = db.Column(db.String(500), nullable=True)
     display_order = db.Column(db.Integer, nullable=False, default=10)
     is_published = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

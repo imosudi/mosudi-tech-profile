@@ -262,3 +262,53 @@ def test_podcast_admin_crud_flow(client):
         if u:
             user_datastore.delete_user(u)
             db.session.commit()
+
+
+def test_external_video_url_and_rss_parser(client):
+    from app import db, user_datastore
+    from app.models import PodcastEpisode
+    from app.routes import _parse_rss_items
+    from flask_security import hash_password
+
+    sample_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel><title>Inside Digital Systems</title>
+      <item>
+        <title>RSS Test Episode</title>
+        <pubDate>Wed, 23 Dec 2026 18:00:00 +0100</pubDate>
+        <description>&lt;p&gt;First principles explanation.&lt;/p&gt;</description>
+        <enclosure url="https://muse.ai/files/580222428518505/1860529832048993/yl1admq9zp7hp99df5mqhixy/ids-mqtt-today-1280x720-v2.mp4" type="video/mp4" />
+      </item>
+    </channel></rss>"""
+    items = _parse_rss_items(sample_rss)
+    assert len(items) == 1
+    assert items[0]["title"] == "RSS Test Episode"
+    assert items[0]["video_file"].startswith("https://muse.ai/files/")
+
+    # Verify external URL renders directly (not /static/https://...) and CSP permits media-src https:
+    with app.app_context():
+        ep = PodcastEpisode(
+            title="External URL Check",
+            date_label="26 December 2026",
+            format_label="Podcast episode",
+            summary="Testing external video URL.",
+            video_file="https://muse.ai/files/580222428518505/1118476047877524/eici3ojzvix0491w79yi5pf5/why-edge-ai-must-stay-cool-webcast-official.mp4",
+            display_order=1,
+            is_published=True,
+        )
+        db.session.add(ep)
+        db.session.commit()
+        ep_id = ep.id
+
+    try:
+        resp = client.get("/projects/inside-digital-systems")
+        assert resp.status_code == 200
+        html = resp.data.decode()
+        assert "media-src 'self' https:;" in resp.headers.get("Content-Security-Policy", "")
+        assert 'src="https://muse.ai/files/580222428518505/1118476047877524/eici3ojzvix0491w79yi5pf5/why-edge-ai-must-stay-cool-webcast-official.mp4"' in html
+        assert "/static/https://" not in html
+    finally:
+        with app.app_context():
+            row = db.session.get(PodcastEpisode, ep_id)
+            if row:
+                db.session.delete(row)
+                db.session.commit()

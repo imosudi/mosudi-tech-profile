@@ -63,6 +63,7 @@ def apply_security_and_cache_headers(response):
         "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com; "
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
         "img-src 'self' data: https:; "
+        "media-src 'self' https:; "
         "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; "
         "frame-src https://www.google.com https://recaptcha.google.com; "
         "connect-src 'self' https://www.google.com https://cdn.jsdelivr.net; "

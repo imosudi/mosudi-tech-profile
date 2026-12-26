@@ -1,7 +1,10 @@
 import os
+import re
 import time
+import urllib.request
 from collections import defaultdict, deque
-from xml.etree.ElementTree import Element, SubElement, tostring
+from email.utils import parsedate_to_datetime
+from xml.etree.ElementTree import Element, SubElement, fromstring, tostring
 from flask import Response, abort, render_template, redirect, request, url_for, flash
 from flask_mail import Message
 from flask_security import login_required, roles_required
@@ -10,7 +13,7 @@ from werkzeug.utils import secure_filename
 from app.config import RECAPTCHA_SITE_KEY
 from . import app, mail
 from .extensions import db
-from .forms import AdminActionForm, ContactForm, PodcastEpisodeForm
+from .forms import AdminActionForm, ContactForm, PodcastEpisodeForm, RssImportForm
 from .models import PodcastEpisode, Project
 from .projects_data import (
     CUSTOM_PROJECTS,
@@ -350,6 +353,7 @@ def admin_podcast_list():
         PodcastEpisode.display_order.asc(), PodcastEpisode.id.desc()
     ).all()
     action_form = AdminActionForm()
+    rss_form = RssImportForm()
     page_seo = resolve_seo(
         None,
         override={
@@ -364,8 +368,89 @@ def admin_podcast_list():
         "admin/podcast_list.html",
         episodes=episodes,
         action_form=action_form,
+        rss_form=rss_form,
         page_seo=page_seo,
     )
+
+
+def _strip_html(raw: str) -> str:
+    return re.sub(r"<[^>]+>", " ", raw or "").strip()
+
+
+def _parse_rss_items(xml_bytes: bytes) -> list[dict]:
+    root = fromstring(xml_bytes)
+    items: list[dict] = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        if not title:
+            continue
+        desc = " ".join(_strip_html(item.findtext("description") or "").split())
+        pub_raw = (item.findtext("pubDate") or "").strip()
+        date_label = pub_raw
+        if pub_raw:
+            try:
+                date_label = parsedate_to_datetime(pub_raw).strftime("%-d %B %Y")
+            except (TypeError, ValueError):
+                date_label = pub_raw[:32]
+        enclosure = item.find("enclosure")
+        media_url = (enclosure.attrib.get("url") if enclosure is not None else "") or ""
+        media_url = media_url.strip() or None
+        items.append(
+            {
+                "title": title[:200],
+                "date_label": (date_label or "Unscheduled")[:80],
+                "summary": (desc or title)[:2000],
+                "video_file": media_url[:500] if media_url else None,
+            }
+        )
+    return items
+
+
+@app.route("/admin/podcast/import-rss", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_podcast_import_rss():
+    form = RssImportForm()
+    if not form.validate_on_submit():
+        flash("Please provide a valid RSS feed URL.", "error")
+        return redirect(url_for("admin_podcast_list"))
+
+    feed_url = form.feed_url.data.strip()
+    if not feed_url.startswith(("http://", "https://")):
+        flash("RSS feed URL must start with http:// or https://.", "error")
+        return redirect(url_for("admin_podcast_list"))
+
+    try:
+        req = urllib.request.Request(feed_url, headers={"User-Agent": "mioemi-podcast-admin/1.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            xml_bytes = resp.read(2 * 1024 * 1024)
+        parsed_items = _parse_rss_items(xml_bytes)
+    except Exception as exc:
+        flash(f"Could not import RSS feed: {exc}", "error")
+        return redirect(url_for("admin_podcast_list"))
+
+    existing_titles = {ep.title.lower() for ep in PodcastEpisode.query.all()}
+    added = 0
+    for idx, item in enumerate(parsed_items, start=1):
+        if item["title"].lower() in existing_titles:
+            continue
+        db.session.add(
+            PodcastEpisode(
+                title=item["title"],
+                date_label=item["date_label"],
+                format_label="Podcast episode (RSS)",
+                summary=item["summary"],
+                video_file=item["video_file"],
+                display_order=100 + idx * 10,
+                is_published=bool(form.publish_imported.data),
+            )
+        )
+        existing_titles.add(item["title"].lower())
+        added += 1
+
+    db.session.commit()
+    flash(f"Imported {added} new episode(s) from RSS ({len(parsed_items)} found in feed).", "success")
+    return redirect(url_for("admin_podcast_list"))
 
 
 @app.route("/admin/podcast/new", methods=["GET", "POST"])

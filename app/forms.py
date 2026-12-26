@@ -2,7 +2,7 @@ from flask_security.forms import LoginForm
 from flask_wtf import FlaskForm, RecaptchaField
 from flask_wtf.file import FileAllowed, FileField
 from wtforms import BooleanField, IntegerField, SelectField, StringField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, ValidationError
 
 # Contact form with optional subject dropdown and reCAPTCHA
 class ContactForm__(FlaskForm):
@@ -68,9 +68,17 @@ class PodcastEpisodeForm(FlaskForm):
     )
     summary = TextAreaField("Summary", validators=[DataRequired(), Length(min=10, max=2000)])
     video_file = StringField(
-        "Existing Video Path (relative to static/, e.g. videos/episode.mp4)",
-        validators=[Optional(), Length(max=255)],
+        "Video URL or Static Path (https://...mp4 or videos/episode.mp4)",
+        validators=[Optional(), Length(max=500)],
     )
+
+    def validate_video_file(self, field) -> None:
+        val = (field.data or "").strip()
+        if not val:
+            return
+        lower = val.lower()
+        if lower.startswith(("javascript:", "data:", "vbscript:")):
+            raise ValidationError("Invalid video URL scheme.")
     video_upload = FileField(
         "Or Upload MP4 Video",
         validators=[Optional(), FileAllowed(["mp4"], "Only .mp4 video files are allowed.")],
@@ -92,3 +100,14 @@ class AdminActionForm(FlaskForm):
 class AdminLoginForm(LoginForm):
     """Allow logging in with either a username (e.g. from .env) or an email address."""
     email = StringField("Username or Email", validators=[DataRequired(), Length(max=255)])
+
+
+class RssImportForm(FlaskForm):
+    """Import podcast episodes and enclosure URLs from an RSS feed."""
+    feed_url = StringField(
+        "Podcast RSS Feed URL",
+        validators=[DataRequired(), Length(min=10, max=500)],
+        default="https://muse.ai/podcasts/feed/580222428518505/7350bfb0-30f1-4af4-a027-76d370bf4790",
+    )
+    publish_imported = BooleanField("Publish imported episodes immediately", default=False)
+    submit = SubmitField("Import from RSS")

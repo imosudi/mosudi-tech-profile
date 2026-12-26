@@ -83,30 +83,48 @@ CUSTOM_PROJECTS: list[dict] = [
 DETAIL_PROJECTS: list[dict] = [
     {
         "slug": "edgenergy",
-        "title": "edgenergy",
+        "title": "EdgeNergy",
         "category": "Edge & Energy",
-        "date": "2026 (active)",
+        "date": "November 2025 – December 2026 (active)",
         "lastmod": "2026-12-26",
-        "status": "Owner to confirm details",
-        "role": "Creator / Engineer (TODO: Owner to confirm role)",
+        "status": "Active (BSD 3-Clause)",
+        "role": "Creator / Engineer",
         "summary": (
-            "Edge-energy engineering project by Isiaka Mosudi. "
-            "[TODO: Owner to supply verified one-paragraph summary and architecture notes.]"
+            "An open, reproducible device-to-edge-to-cloud architecture for real-time smart home "
+            "energy monitoring, appliance disaggregation (NILM), and intelligent power analytics. "
+            "EdgeNergy combines IoT telemetry, Eclipse Mosquitto MQTT messaging, and lightweight "
+            "TensorFlow Lite (TinyML) inference running directly at the edge — enabling low-latency, "
+            "local-first, privacy-preserving energy intelligence in a Dockerised stack."
         ),
-        "problem": "[TODO: Owner to describe the energy/edge problem addressed by edgenergy.]",
-        "outcome": "[TODO: Owner to supply verified outcome, benchmark, or current milestone.]",
-        "stack": ["Edge Computing", "TODO: Owner to confirm stack"],
-        "features": [
-            "Dedicated project page ready for verified edgenergy summary",
-            "Placeholder for GitHub repository link and demo",
-            "Placeholder for architecture diagram or screenshot",
+        "problem": (
+            "Cloud-only smart home energy monitors introduce latency, bandwidth overhead, and "
+            "privacy exposure for raw voltage, current, and appliance-usage telemetry."
+        ),
+        "outcome": (
+            "Open-source BSD 3-Clause repository providing Docker Compose orchestration for "
+            "Eclipse Mosquitto, the Python edge preprocessing and TFLite NILM inference service, "
+            "an Nginx MQTT WebSockets dashboard, a mock telemetry publisher, and unit test suites "
+            "for benchmarking latency, accuracy, privacy, and bandwidth efficiency."
+        ),
+        "stack": [
+            "Python 3.10+",
+            "Docker & Docker Compose",
+            "MQTT (Eclipse Mosquitto)",
+            "TensorFlow Lite (TinyML / NILM)",
+            "ESP32 / Raspberry Pi / Orange Pi",
+            "Nginx Web Dashboard",
         ],
-        "icons": ["lightning-charge", "git", "diagram-3"],
-        "repo_url": None,
+        "features": [
+            "Real-time telemetry ingestion (voltage, current, active power, optional CT waveform samples) via MQTT",
+            "Local-first TinyML appliance disaggregation (NILM), anomaly detection, and transient event logging",
+            "One-command Docker Compose deployment with broker, edge inference app, web dashboard, and test tools",
+        ],
+        "icons": ["lightning-charge", "cpu", "box-seam"],
+        "repo_url": "https://github.com/imosudi/EdgeNergy",
         "demo_url": None,
         "image": None,
         "image_alt": None,
-        "owner_todo": "Confirm edgenergy GitHub URL, one-paragraph summary, tech stack, dates, and outcome metrics.",
+        "owner_todo": None,
     },
     {
         "slug": "inside-digital-systems",

@@ -1,12 +1,14 @@
 import os
 from datetime import datetime, timezone
+import click
 from flask import Flask, request, url_for
-from flask_security import Security, SQLAlchemyUserDatastore
+from flask_security import Security, SQLAlchemyUserDatastore, hash_password
 from flask_mail import Mail
 from flask_moment import Moment
 from .extensions import db
-from .models import User, Role
+from .models import PodcastEpisode, Role, User
 from .config import Config
+from .projects_data import get_project_by_slug
 from .seo import resolve_seo, person_jsonld, website_jsonld, SITE_URL
 
 # Instantiate Flask app directly
@@ -86,16 +88,65 @@ def apply_security_and_cache_headers(response):
     return response
 
 
+def _seed_initial_podcast_episodes() -> None:
+    if PodcastEpisode.query.first() is not None:
+        return
+    ids_project = get_project_by_slug("inside-digital-systems")
+    if not ids_project:
+        return
+    for idx, ep in enumerate(ids_project.get("episodes", []), start=1):
+        db.session.add(
+            PodcastEpisode(
+                title=ep["title"],
+                date_label=ep["date"],
+                format_label=ep.get("format", "Podcast episode & webcast"),
+                summary=ep["summary"],
+                video_file=ep.get("video_file"),
+                display_order=idx * 10,
+                is_published=True,
+            )
+        )
+    db.session.commit()
+
+
 # Create database tables
 with app.app_context():
     db.create_all()
+    admin_role = user_datastore.find_or_create_role(
+        name="admin",
+        description="Administrator with access to podcast management",
+    )
     if os.getenv("SEED_DEMO_ADMIN", "False").lower() == "true":
-        if not user_datastore.find_user(email="admin@example.com"):
-            user_datastore.create_user(
+        demo_user = user_datastore.find_user(email="admin@example.com")
+        if not demo_user:
+            demo_user = user_datastore.create_user(
                 email="admin@example.com",
-                password=os.getenv("DEMO_ADMIN_PASSWORD", "password123"),  # auto-hashed
+                password=hash_password(os.getenv("DEMO_ADMIN_PASSWORD", "password123")),
             )
-            db.session.commit()
+        user_datastore.add_role_to_user(demo_user, admin_role)
+    db.session.commit()
+    _seed_initial_podcast_episodes()
+
+
+@app.cli.command("create-admin")
+@click.option("--email", prompt=True, help="Admin email address")
+@click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True, help="Admin password")
+def create_admin_command(email: str, password: str) -> None:
+    """Create or update an admin user for /admin/podcast."""
+    admin_role = user_datastore.find_or_create_role(
+        name="admin",
+        description="Administrator with access to podcast management",
+    )
+    user = user_datastore.find_user(email=email)
+    if user:
+        user.password = hash_password(password)
+        user.active = True
+        click.echo(f"Updated password and ensured admin role for {email}.")
+    else:
+        user = user_datastore.create_user(email=email, password=hash_password(password))
+        click.echo(f"Created admin user {email}.")
+    user_datastore.add_role_to_user(user, admin_role)
+    db.session.commit()
 
 # Import routes after app setup to avoid circular import
 from . import routes, errors # noqa: E402

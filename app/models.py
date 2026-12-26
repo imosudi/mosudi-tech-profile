@@ -33,3 +33,28 @@ class Project(db.Model):
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class PodcastEpisode(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    date_label = db.Column(db.String(80), nullable=False)
+    format_label = db.Column(db.String(80), nullable=False, default="Podcast episode & webcast")
+    summary = db.Column(db.Text, nullable=False)
+    video_file = db.Column(db.String(255), nullable=True)
+    display_order = db.Column(db.Integer, nullable=False, default=10)
+    is_published = db.Column(db.Boolean, nullable=False, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "date": self.date_label,
+            "format": self.format_label,
+            "summary": self.summary,
+            "video_file": self.video_file,
+            "display_order": self.display_order,
+            "is_published": self.is_published,
+        }

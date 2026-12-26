@@ -4,12 +4,14 @@ from collections import defaultdict, deque
 from xml.etree.ElementTree import Element, SubElement, tostring
 from flask import Response, abort, render_template, redirect, request, url_for, flash
 from flask_mail import Message
+from flask_security import login_required, roles_required
+from werkzeug.utils import secure_filename
 
 from app.config import RECAPTCHA_SITE_KEY
 from . import app, mail
 from .extensions import db
-from .forms import ContactForm
-from .models import Project
+from .forms import AdminActionForm, ContactForm, PodcastEpisodeForm
+from .models import PodcastEpisode, Project
 from .projects_data import (
     CUSTOM_PROJECTS,
     DETAIL_PROJECTS,
@@ -77,6 +79,7 @@ def robots_txt():
     lines = [
         "User-agent: *",
         "Allow: /",
+        "Disallow: /admin",
         "Disallow: /debug-mail",
         f"Sitemap: {SITE_URL}/sitemap.xml",
         "",
@@ -127,16 +130,25 @@ def project_detail(slug: str):
     project = get_project_by_slug(slug)
     if not project:
         abort(404)
+    project_view = project.copy()
+    if slug == "inside-digital-systems":
+        db_episodes = (
+            PodcastEpisode.query.filter_by(is_published=True)
+            .order_by(PodcastEpisode.display_order.asc(), PodcastEpisode.id.desc())
+            .all()
+        )
+        if db_episodes:
+            project_view["episodes"] = [ep.to_dict() for ep in db_episodes]
     page_seo = resolve_seo(
         None,
         override={
-            "title": project["title"],
-            "description": project["summary"],
-            "path": f"/projects/{project['slug']}",
+            "title": project_view["title"],
+            "description": project_view["summary"],
+            "path": f"/projects/{project_view['slug']}",
         },
-        fallback_path=f"/projects/{project['slug']}",
+        fallback_path=f"/projects/{project_view['slug']}",
     )
-    return render_template("projects/project_detail.html", project=project, page_seo=page_seo)
+    return render_template("projects/project_detail.html", project=project_view, page_seo=page_seo)
 
 @app.route('/portfolio')
 def portfolio():
@@ -304,6 +316,171 @@ def impressum():
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
+
+
+def _save_uploaded_video(file_storage) -> str | None:
+    if not file_storage or not file_storage.filename:
+        return None
+    filename = secure_filename(file_storage.filename)
+    if not filename or not filename.lower().endswith(".mp4"):
+        return None
+    videos_dir = os.path.join(app.static_folder or "", "videos")
+    os.makedirs(videos_dir, exist_ok=True)
+    target_path = os.path.join(videos_dir, filename)
+    file_storage.save(target_path)
+    return f"videos/{filename}"
+
+
+def _available_video_files() -> list[str]:
+    videos_dir = os.path.join(app.static_folder or "", "videos")
+    if not os.path.isdir(videos_dir):
+        return []
+    return sorted(
+        f"videos/{name}"
+        for name in os.listdir(videos_dir)
+        if name.lower().endswith(".mp4")
+    )
+
+
+@app.route("/admin/podcast")
+@login_required
+@roles_required("admin")
+def admin_podcast_list():
+    episodes = PodcastEpisode.query.order_by(
+        PodcastEpisode.display_order.asc(), PodcastEpisode.id.desc()
+    ).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Podcast Admin",
+            "description": "Manage Inside Digital Systems episodes.",
+            "path": "/admin/podcast",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/podcast",
+    )
+    return render_template(
+        "admin/podcast_list.html",
+        episodes=episodes,
+        action_form=action_form,
+        page_seo=page_seo,
+    )
+
+
+@app.route("/admin/podcast/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_podcast_new():
+    form = PodcastEpisodeForm()
+    if form.validate_on_submit():
+        uploaded_path = _save_uploaded_video(form.video_upload.data)
+        video_path = uploaded_path or (form.video_file.data or "").strip() or None
+        ep = PodcastEpisode(
+            title=form.title.data.strip(),
+            date_label=form.date_label.data.strip(),
+            format_label=form.format_label.data.strip(),
+            summary=form.summary.data.strip(),
+            video_file=video_path,
+            display_order=form.display_order.data,
+            is_published=bool(form.is_published.data),
+        )
+        db.session.add(ep)
+        db.session.commit()
+        flash(f"Added episode: {ep.title}", "success")
+        return redirect(url_for("admin_podcast_list"))
+
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Add Podcast Episode",
+            "description": "Add a new Inside Digital Systems episode.",
+            "path": "/admin/podcast/new",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/podcast/new",
+    )
+    return render_template(
+        "admin/podcast_form.html",
+        form=form,
+        episode=None,
+        available_videos=_available_video_files(),
+        page_seo=page_seo,
+    )
+
+
+@app.route("/admin/podcast/<int:episode_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_podcast_edit(episode_id: int):
+    ep = db.session.get(PodcastEpisode, episode_id)
+    if not ep:
+        abort(404)
+    form = PodcastEpisodeForm(obj=ep)
+    if form.validate_on_submit():
+        uploaded_path = _save_uploaded_video(form.video_upload.data)
+        ep.title = form.title.data.strip()
+        ep.date_label = form.date_label.data.strip()
+        ep.format_label = form.format_label.data.strip()
+        ep.summary = form.summary.data.strip()
+        ep.video_file = uploaded_path or (form.video_file.data or "").strip() or None
+        ep.display_order = form.display_order.data
+        ep.is_published = bool(form.is_published.data)
+        db.session.commit()
+        flash(f"Updated episode: {ep.title}", "success")
+        return redirect(url_for("admin_podcast_list"))
+
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": f"Edit: {ep.title}",
+            "description": "Edit Inside Digital Systems episode.",
+            "path": f"/admin/podcast/{ep.id}/edit",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path=f"/admin/podcast/{ep.id}/edit",
+    )
+    return render_template(
+        "admin/podcast_form.html",
+        form=form,
+        episode=ep,
+        available_videos=_available_video_files(),
+        page_seo=page_seo,
+    )
+
+
+@app.route("/admin/podcast/<int:episode_id>/toggle", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_podcast_toggle(episode_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    ep = db.session.get(PodcastEpisode, episode_id)
+    if not ep:
+        abort(404)
+    ep.is_published = not ep.is_published
+    db.session.commit()
+    state = "published" if ep.is_published else "unpublished"
+    flash(f"Episode '{ep.title}' is now {state}.", "info")
+    return redirect(url_for("admin_podcast_list"))
+
+
+@app.route("/admin/podcast/<int:episode_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_podcast_delete(episode_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    ep = db.session.get(PodcastEpisode, episode_id)
+    if not ep:
+        abort(404)
+    title = ep.title
+    db.session.delete(ep)
+    db.session.commit()
+    flash(f"Deleted episode: {title}", "info")
+    return redirect(url_for("admin_podcast_list"))
 
 
 @app.route("/message-sent")

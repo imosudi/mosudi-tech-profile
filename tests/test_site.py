@@ -186,3 +186,79 @@ def test_static_cache_headers(client):
     resp = client.get("/static/css/style.css?v=1")
     assert resp.status_code == 200
     assert "immutable" in resp.headers.get("Cache-Control", "")
+
+
+def test_podcast_admin_requires_auth(client):
+    resp = client.get("/admin/podcast", follow_redirects=False)
+    assert resp.status_code in (302, 401)
+
+
+def test_podcast_admin_crud_flow(client):
+    from flask_security import hash_password
+    from app import db, user_datastore
+    from app.models import PodcastEpisode
+
+    app.config["WTF_CSRF_ENABLED"] = False
+    with app.app_context():
+        admin_role = user_datastore.find_or_create_role(name="admin")
+        admin_user = user_datastore.find_user(email="pytest-admin@example.com")
+        if not admin_user:
+            admin_user = user_datastore.create_user(
+                email="pytest-admin@example.com",
+                password=hash_password("TestPass123!"),
+            )
+        user_datastore.add_role_to_user(admin_user, admin_role)
+        db.session.commit()
+
+    # Log in via Flask-Security login endpoint
+    login_resp = client.post(
+        "/login",
+        data={"email": "pytest-admin@example.com", "password": "TestPass123!"},
+        follow_redirects=False,
+    )
+    assert login_resp.status_code in (302, 200)
+
+    # Admin list page loads
+    list_resp = client.get("/admin/podcast")
+    assert list_resp.status_code == 200
+    assert b"Inside Digital Systems: Podcast Admin" in list_resp.data
+
+    # Create a new episode
+    create_resp = client.post(
+        "/admin/podcast/new",
+        data={
+            "title": "Test Episode: Undersea Cables",
+            "date_label": "30 December 2026",
+            "format_label": "Podcast episode",
+            "summary": "How submarine fibre-optic cables connect Lagos and Europe.",
+            "video_file": "",
+            "display_order": "5",
+            "is_published": "y",
+        },
+        follow_redirects=True,
+    )
+    assert create_resp.status_code == 200
+    assert b"Test Episode: Undersea Cables" in create_resp.data
+
+    # Visible on public Inside Digital Systems page
+    pub_resp = client.get("/projects/inside-digital-systems")
+    assert b"Test Episode: Undersea Cables" in pub_resp.data
+
+    with app.app_context():
+        ep = PodcastEpisode.query.filter_by(title="Test Episode: Undersea Cables").first()
+        assert ep is not None
+        ep_id = ep.id
+
+    # Toggle to draft -> hidden from public page
+    toggle_resp = client.post(f"/admin/podcast/{ep_id}/toggle", follow_redirects=True)
+    assert toggle_resp.status_code == 200
+    assert b"Test Episode: Undersea Cables" not in client.get("/projects/inside-digital-systems").data
+
+    # Clean up test episode & test user
+    del_resp = client.post(f"/admin/podcast/{ep_id}/delete", follow_redirects=True)
+    assert del_resp.status_code == 200
+    with app.app_context():
+        u = user_datastore.find_user(email="pytest-admin@example.com")
+        if u:
+            user_datastore.delete_user(u)
+            db.session.commit()

@@ -25,8 +25,13 @@ class Config:
     
     # Flask-Security-Too configuration
     SECURITY_PASSWORD_SALT  = os.getenv("MIO_SECURITY_PASSWORD_SALT", "default-salt")
-    SECURITY_REGISTERABLE   = os.getenv("MIO_SECURITY_REGISTERABLE", "True") == "True"
+    SECURITY_REGISTERABLE   = os.getenv("MIO_SECURITY_REGISTERABLE", "False") == "True"
     SECURITY_SEND_REGISTER_EMAIL = os.getenv("SECURITY_SEND_REGISTER_EMAIL", "False") == "True"
+    SECURITY_POST_LOGIN_VIEW = "/admin/podcast"
+    SECURITY_POST_LOGOUT_VIEW = "/"
+
+    # Limit uploads to 200 MB for MP4 episode uploads
+    MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH", 200 * 1024 * 1024))
 
     # Optional: Email configuration
     #MIO_MAIL_SERVER = os.getenv("MIO_MAIL_SERVER", "localhost")

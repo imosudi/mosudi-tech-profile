@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Inside Digital Systems: Podcast Admin</h1>
+        <p class="text-muted small mb-0">
+          Add, edit, reorder, publish, or remove episodes shown on
+          <a href="{{ url_for('project_detail', slug='inside-digital-systems') }}">/projects/inside-digital-systems</a>.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin_podcast_new') }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Episode
+        </a>
+        <a href="{{ url_for('project_detail', slug='inside-digital-systems') }}" class="btn btn-outline-secondary btn-sm">
+          View Public Page
+        </a>
+        <a href="{{ url_for('security.logout') }}" class="btn btn-outline-dark btn-sm">
+          Log out
+        </a>
+      </div>
+    </div>
+
+    {% if episodes %}
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-uppercase">
+            <tr>
+              <th>Order</th>
+              <th>Title &amp; Summary</th>
+              <th>Date / Format</th>
+              <th>Video</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ep in episodes %}
+            <tr>
+              <td class="fw-semibold">{{ ep.display_order }}</td>
+              <td style="max-width: 360px;">
+                <div class="fw-semibold">{{ ep.title }}</div>
+                <div class="small text-muted text-truncate">{{ ep.summary }}</div>
+              </td>
+              <td class="small">
+                <div>{{ ep.date_label }}</div>
+                <div class="text-muted">{{ ep.format_label }}</div>
+              </td>
+              <td class="small">
+                {% if ep.video_file %}
+                  <code>{{ ep.video_file }}</code>
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if ep.is_published %}
+                  <span class="badge bg-success">Published</span>
+                {% else %}
+                  <span class="badge bg-secondary">Draft</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('admin_podcast_edit', episode_id=ep.id) }}" class="btn btn-sm btn-outline-primary">
+                  Edit
+                </a>
+                <form method="POST" action="{{ url_for('admin_podcast_toggle', episode_id=ep.id) }}" class="d-inline">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    {{ 'Unpublish' if ep.is_published else 'Publish' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_podcast_delete', episode_id=ep.id) }}"
+                      class="d-inline"
+                      onsubmit="return confirm('Delete episode \'{{ ep.title|escape }}\'?');">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-5 text-center">
+        <p class="text-muted mb-3">No podcast episodes yet.</p>
+        <a href="{{ url_for('admin_podcast_new') }}" class="btn btn-primary">Add First Episode</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

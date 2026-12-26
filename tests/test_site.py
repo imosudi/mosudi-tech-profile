@@ -348,3 +348,16 @@ def test_security_auth_pages_and_email_templates(client):
         ]:
             rendered = render_template(tpl, **ctx)
             assert "Isiaka Mosudi" in rendered and "mioemi.com" in rendered, tpl
+
+
+def test_google_site_verification_meta_hook(client):
+    prev = app.config.get("GOOGLE_SITE_VERIFICATION", "")
+    try:
+        app.config["GOOGLE_SITE_VERIFICATION"] = ""
+        assert 'name="google-site-verification"' not in client.get("/").data.decode()
+
+        app.config["GOOGLE_SITE_VERIFICATION"] = "gsc-demo-token-123"
+        html = client.get("/").data.decode()
+        assert '<meta name="google-site-verification" content="gsc-demo-token-123">' in html
+    finally:
+        app.config["GOOGLE_SITE_VERIFICATION"] = prev

@@ -9,41 +9,49 @@
 
       <div class="col-md-5 mb-4 mb-md-0" data-aos="fade-right" data-aos-delay="100">
         <img src="{{ url_for('static', filename='images/personal_smiles.jpg') }}"
-             alt="Mosudi Isiaka - IoT and Intelligent Systems Engineer"
+             alt="Portrait of Isiaka Mosudi (Mio), IoT, Edge and IT Infrastructure Engineer in Vienna"
+             width="1703"
+             height="1783"
              class="img-fluid rounded-4 shadow-sm"
-             data-tilt 
+             data-tilt
              data-tilt-max="10"
              data-tilt-speed="400" />
-             <p>
-              <strong class="containerpy-3">
-                MEng, Communications Engineering <br>
-                MSc, IoT & Smart Systems (In view) <br>
-                BEng, Electrical and Computer Engineering
-                </strong>
-             </p>
+        <p class="mt-3 mb-2">
+          <!-- TODO: Owner to confirm official MSc programme title at FH Technikum Wien -->
+          <strong>
+            MEng, Communications Engineering <br>
+            MSc, IoT &amp; Smart Systems (in view) <br>
+            BEng, Electrical and Computer Engineering
+          </strong>
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <span class="badge bg-primary">LPIC-1 Certified</span>
+          <span class="badge bg-secondary">CompTIA Linux+ Certified</span>
+        </div>
       </div>
 
       <div class="col-md-7" data-aos="fade-left" data-aos-delay="200">
-        <h2 class="fw-bold mb-3">About Me</h2>
+        <h1 class="h2 fw-bold mb-3">About Isiaka Mosudi <span class="text-muted fw-normal fs-5">(Mio)</span></h1>
 
         <p class="lead text-muted">
-          I'm <strong>Isiaka Olukayode Mosudi</strong>, an IT systems & network infrastructure engineer, software developer, 
-          technical support specialist, and researcher with a strong interest in the intersection of
-          <strong>software engineering, networking, and intelligent systems</strong>. 
-          My work connects theoretical research with practical engineering to build adaptive, data-driven, and connected systems.
+          I'm <strong>Isiaka Olukayode Mosudi</strong> (known as <strong>Mio</strong>), based in <strong>Vienna, Austria</strong> —
+          an IT systems &amp; network infrastructure engineer, software developer, technical support specialist, and researcher
+          working at the intersection of <strong>software engineering, networking, and intelligent systems</strong>.
         </p>
 
         <p>
-          I hold a <strong>Bachelor's degree in Electrical and Computer Engineering</strong> and a <strong>Master's in Communication Engineering</strong>.  
-          I am currently pursuing a <strong>Master's in IoT and Smart Systems</strong> at <strong>FH Technikum Wien</strong>, where my research focuses on 
+          I hold a <strong>Bachelor's degree in Electrical and Computer Engineering</strong> and a <strong>Master's in Communications Engineering</strong>.
+          <!-- TODO: Owner to confirm official MSc programme title at FH Technikum Wien -->
+          I am currently pursuing a <strong>Master's in IoT and Smart Systems</strong> at <strong>FH Technikum Wien</strong>, where my research focuses on
           <em>cyber-physical systems, edge computing, and distributed intelligence in smart urban environments</em>.
         </p>
 
         <p>
-          Professionally, my experience spans<strong> Network and cloud infrastructure engineering</strong>, 
-          <strong>large-scale backend/API development</strong>, and <strong>sensor network integration</strong>.  
-          I have delivered solutions that integrate <strong>secure enterprise networking</strong>, 
-          <strong>Flask-based microservices</strong>, and <strong>automation pipelines</strong> designed for intelligent data flow, performance optimisation, and operational resilience.
+          Professionally, my experience spans recent work with a <strong>data centre services provider, Vienna</strong>, alongside
+          <strong>network and cloud infrastructure engineering</strong>, <strong>large-scale backend/API development</strong>, and
+          <strong>sensor network integration</strong>. I hold <strong>LPIC-1</strong> and <strong>CompTIA Linux+</strong> certifications
+          and deliver <strong>secure enterprise networking</strong>, <strong>Flask-based microservices</strong>, and <strong>automation pipelines</strong>
+          designed for operational resilience.
         </p>
 
         <p class="mb-4">
@@ -180,23 +188,9 @@
       <p class="fs-5 fst-italic">
         “Innovation is not just about new technology, it is about reimagining how existing systems can serve people better.”
       </p>
-      <footer class="blockquote mt-3">- Mosudi Isiaka</footer>
+      <footer class="blockquote-footer mt-3">Isiaka Mosudi (Mio)</footer>
     </blockquote>
   </div>
 </section>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    Toastify({
-      text: "You should know!",
-      duration: 3500,
-      close: true,
-      gravity: "top",
-      position: "right",
-      backgroundColor: "#0d6efd",
-      stopOnFocus: true
-    }).showToast();
-  });
-</script>
 
 {% endblock %}

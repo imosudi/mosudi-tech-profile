@@ -4,12 +4,14 @@
   <div class="container">
 
     <!-- BRAND -->
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="{{ url_for('index') }}" aria-label="Homepage">
-      <img src="{{ url_for('static', filename='images/logo.png') }}" 
-           alt="Mosudi I. O. Logo" 
-           class="me-2" 
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="{{ url_for('index') }}" aria-label="Isiaka Mosudi (Mio) — Home">
+      <img src="{{ url_for('static', filename='images/logo.png') }}"
+           alt="Isiaka Mosudi Logo"
+           width="38"
+           height="38"
+           class="me-2"
            style="height: 38px; width: auto;">
-      <span class="fs-5">Mosudi I. O.</span>
+      <span class="fs-5">Isiaka Mosudi</span>
     </a>
 
     <!-- TOGGLER -->
@@ -27,19 +29,22 @@
       <ul class="navbar-nav align-items-lg-center gap-lg-3">
 
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" 
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+             {% if request.endpoint == 'index' %}aria-current="page"{% endif %}
              href="{{ url_for('index') }}">Home</a>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}" 
-             href="{{ url_for('about') }}" aria-label="About Mosudi">
+          <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}"
+             {% if request.endpoint == 'about' %}aria-current="page"{% endif %}
+             href="{{ url_for('about') }}" aria-label="About Isiaka Mosudi">
             About
           </a>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'projects' %}active{% endif %}" 
+          <a class="nav-link {% if request.endpoint == 'projects' %}active{% endif %}"
+             {% if request.endpoint == 'projects' %}aria-current="page"{% endif %}
              href="{{ url_for('projects') }}" aria-label="Selected Projects">
             Projects
           </a>
@@ -47,14 +52,16 @@
 
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'gallery' %}active{% endif %}"
+             {% if request.endpoint == 'gallery' %}aria-current="page"{% endif %}
              href="{{ url_for('gallery') }}" aria-label="Gallery Page">
             Gallery
           </a>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}" 
-             href="{{ url_for('contact') }}" aria-label="Contact Mosudi">
+          <a class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}"
+             {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}
+             href="{{ url_for('contact') }}" aria-label="Contact Isiaka Mosudi">
             Contact
           </a>
         </li>

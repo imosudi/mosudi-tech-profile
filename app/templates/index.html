@@ -3,255 +3,392 @@
 
 {% block content %}
 
-<!-- Hero Section -->
-<section class="text-center py-5 bg-light rounded-3 shadow-sm">
-    <div class="container">
-        <h1 class="fw-bold mb-3">Hi, I'm <span class="text-primary">Mosudi Isiaka</span></h1>
-        <h3 class="text-secondary"><span id="typed-text"></span></h3>
-        <p class="lead mb-4">
-            Crafting efficient systems at the intersection of <strong>software, networking, and IoT</strong>.
-        </p>
-        <a href="{{ url_for('projects') }}" class="btn btn-primary btn-lg px-4 me-2">View My Work</a>
-        <a href="{{ url_for('contact') }}" class="btn btn-outline-secondary btn-lg px-4">Get in Touch</a>
+<!-- Hero Section: Name, Vienna base, and explicit 3-audience routing -->
+<section class="py-5 px-3 px-md-5 bg-light rounded-4 shadow-sm text-center">
+  <div class="container">
+    <p class="text-uppercase small fw-semibold text-primary mb-2" style="letter-spacing: 0.08em;">
+      <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Vienna, Austria · LPIC-1 &amp; CompTIA Linux+ Certified
+    </p>
+    <h1 class="display-5 fw-bold mb-2">
+      Isiaka Mosudi <span class="text-muted fw-normal fs-4">(Mio)</span>
+    </h1>
+    <h2 class="h4 text-secondary mb-3" style="min-height: 1.5em;">
+      <span id="typed-text">IoT, Edge Systems &amp; IT Infrastructure</span>
+    </h2>
+    <p class="lead mx-auto mb-4" style="max-width: 720px;">
+      IT infrastructure engineer, software developer, and MSc researcher building resilient
+      <strong>networks, Linux systems, and edge/IoT platforms</strong> in Vienna.
+      Choose the path that fits what you are looking for:
+    </p>
+
+    <!-- Three clear audience routing paths -->
+    <div class="row g-3 text-start mt-2">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body d-flex flex-column p-4">
+            <div class="text-primary mb-2">
+              <i class="bi bi-briefcase-fill fs-3" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 fw-bold">Employers &amp; Research</h3>
+            <p class="small text-muted flex-grow-1">
+              Data centre &amp; Linux infrastructure experience, IoT/edge systems engineering, and
+              MSc research in cyber-physical systems at FH Technikum Wien.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a href="{{ url_for('about') }}" class="btn btn-primary btn-sm">About &amp; Credentials</a>
+              <a href="{{ url_for('portfolio') }}" class="btn btn-outline-primary btn-sm">View CV</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body d-flex flex-column p-4">
+            <div class="text-warning mb-2">
+              <i class="bi bi-shield-check fs-3" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 fw-bold">Vienna SMEs</h3>
+            <p class="small text-muted flex-grow-1">
+              Fixed-price IT stability fixes (from €120), email reliability, automated backups,
+              Linux audits, and monthly care plans (€39–€240/month).
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a href="{{ url_for('services') }}" class="btn btn-warning btn-sm fw-semibold">Services &amp; Pricing</a>
+              <a href="{{ url_for('contact') }}" class="btn btn-outline-dark btn-sm">Request Help</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body d-flex flex-column p-4">
+            <div class="text-success mb-2">
+              <i class="bi bi-code-square fs-3" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 fw-bold">Engineers &amp; Readers</h3>
+            <p class="small text-muted flex-grow-1">
+              Hands-on architecture write-ups (KVM/GlusterFS, multi-VLAN routing, Icinga2),
+              open-source work, and <em>Inside Digital Systems</em>.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a href="{{ url_for('projects') }}" class="btn btn-success btn-sm">Explore Projects</a>
+              <a href="#current-proof" class="btn btn-outline-success btn-sm">Inside Digital Systems</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+</section>
+
+<!-- Current Proof Section -->
+<section id="current-proof" class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-2 fw-semibold">Current Work &amp; Proof</h2>
+    <p class="text-center text-muted mb-4">
+      Recent engineering focus, certifications, and public writing.
+    </p>
+
+    <div class="row g-4">
+      <!-- Vienna data-centre experience (generic, no client identifiers) -->
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-hdd-rack fs-2 text-dark" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold mt-3">Data Centre Operations, Vienna</h3>
+          <p class="small text-muted mb-0">
+            Recent hands-on infrastructure work with a <strong>data centre services provider, Vienna</strong> —
+            supporting Linux systems, rack/server reliability, and operational continuity.
+          </p>
+        </div>
+      </div>
+
+      <!-- Certifications -->
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-patch-check fs-2 text-primary" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold mt-3">Named Certifications</h3>
+          <p class="small text-muted mb-2">
+            Verified Linux systems administration credentials:
+          </p>
+          <div class="d-flex flex-wrap gap-1">
+            <span class="badge bg-primary">LPIC-1</span>
+            <span class="badge bg-secondary">CompTIA Linux+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- edgenergy -->
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100 d-flex flex-column">
+          <i class="bi bi-lightning-charge fs-2 text-success" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold mt-3">edgenergy</h3>
+          <p class="small text-muted flex-grow-1 mb-2">
+            Edge-energy engineering project by Isiaka Mosudi.
+            <span class="d-block mt-1 fst-italic">
+              [TODO: Owner to confirm one-paragraph summary and GitHub repository link.]
+            </span>
+          </p>
+          <a href="{{ url_for('projects') }}#edgenergy" class="small fw-semibold text-decoration-none">
+            View project entry &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Inside Digital Systems -->
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100 d-flex flex-column">
+          <i class="bi bi-broadcast fs-2 text-danger" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold mt-3">Inside Digital Systems</h3>
+          <p class="small text-muted flex-grow-1 mb-2">
+            Podcast and technical notes exploring how digital systems work under the hood.
+            <span class="d-block mt-1 fst-italic">
+              [TODO: Owner to confirm podcast feed URL and featured episode titles.]
+            </span>
+          </p>
+          <a href="{{ url_for('projects') }}#inside-digital-systems" class="small fw-semibold text-decoration-none">
+            View episode slot &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- Skills Section -->
-<section class="py-5">
-    <div class="container">
-        <h2 class="text-center mb-4 fw-semibold">Core Skills & Technologies</h2>
+<section class="py-5 bg-light rounded-4">
+  <div class="container">
+    <h2 class="text-center mb-4 fw-semibold">Core Skills &amp; Technologies</h2>
 
-        <!-- ===== TOP ROW (PRIMARY CAPABILITIES) ===== -->
-        <div class="row g-4 mb-4">
+    <!-- ===== TOP ROW (PRIMARY CAPABILITIES) ===== -->
+    <div class="row g-4 mb-4">
 
-            <!-- Datacentre & Infrastructure -->
-            <div class="col-md-6 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-hdd-network display-5 text-dark"></i>
-                    <h5 class="mt-3">Datacentre & Infrastructure</h5>
-                    <p class="text-muted small">
-                        Linux Servers, Virtualisation (KVM), Windows Servers, Cloud Systems, Firewalls,
-                        Routing & Switching, High Availability Architecture
-                    </p>
-                </div>
-            </div>
-
-            <!-- Network & Security -->
-            <div class="col-md-6 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-shield-lock display-5 text-danger"></i>
-                    <h5 class="mt-3">Network & Security</h5>
-                    <p class="text-muted small">
-                        VLAN Design, VPN, Firewall Configuration,
-                        Access Control, Traffic Isolation, Network monitoring & anomaly detection, Intrusion Detection & Prevention
-                    </p>
-                </div>
-            </div>
-
+      <!-- Data Centre & Infrastructure -->
+      <div class="col-md-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-hdd-network display-5 text-dark" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Data Centre &amp; Infrastructure</h3>
+          <p class="text-muted small mb-0">
+            Linux Servers, Virtualisation (KVM), Windows Servers, Cloud Systems, Firewalls,
+            Routing &amp; Switching, High Availability Architecture
+          </p>
         </div>
-
-        <!-- ===== BOTTOM ROW (SUPPORTING CAPABILITIES) ===== -->
-        <div class="row g-4">
-
-            <!-- Backend & API -->
-            <div class="col-md-3 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-code-slash display-5 text-primary"></i>
-                    <h5 class="mt-3">Backend & API Systems</h5>
-                    <p class="text-muted small">
-                        Python, Flask, FastAPI, PostgreSQL, MySQL, REST & GraphQL
-                    </p>
-                </div>
-            </div>
-
-            <!-- IoT -->
-            <div class="col-md-3 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-diagram-3 display-5 text-success"></i>
-                    <h5 class="mt-3">IoT & Edge Systems</h5>
-                    <p class="text-muted small">
-                        Cyber-Physical Systems, Distributed Edge Computing
-                    </p>
-                </div>
-            </div>
-
-            <!-- Automation -->
-            <div class="col-md-3 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-gear display-5 text-warning"></i>
-                    <h5 class="mt-3">Automation & DevOps</h5>
-                    <p class="text-muted small">
-                        Bash, Python, Ansible, CI/CD, Monitoring Systems
-                    </p>
-                </div>
-            </div>
-
-            <!-- Research -->
-            <div class="col-md-3 col-sm-6 text-center">
-                <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
-                    <i class="bi bi-cpu display-5 text-secondary"></i>
-                    <h5 class="mt-3">Research & Innovation</h5>
-                    <p class="text-muted small">
-                        AI Integration, Smart Systems, Optimisation
-                    </p>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<section class="py-5">
-  <div class="container card">
-    <h2 class="text-center mb-4 fw-semibold">Expert in Scalable IT Infrastructure & Systems</h2>
-    <img src="{{ url_for('static', filename='images/infographic.png') }}" 
-         class="img-fluid rounded-3 shadow-sm" 
-         alt="Infographic showcasing expertise in scalable IT infrastructure and systems">
-      <div class="card-body">
-        <br>
-        <p class="lead mb-4">
-          Certified IT Infrastructure Specialist with over a decade of experience in managing high-availability enterprise environments.
-          Bridges the traditional data centre operations with modern cloud-native, automated solutions. Click <a href="{{ url_for('portfolio') }}"
-             aria-label="Portfolio in brief"> Portfolio</a> to view in brief!
-        </p>
       </div>
+
+      <!-- Network & Security -->
+      <div class="col-md-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-shield-lock display-5 text-danger" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Network &amp; Security</h3>
+          <p class="text-muted small mb-0">
+            VLAN Design, VPN, Firewall Configuration,
+            Access Control, Traffic Isolation, Network monitoring &amp; anomaly detection, Intrusion Detection &amp; Prevention
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== BOTTOM ROW (SUPPORTING CAPABILITIES) ===== -->
+    <div class="row g-4">
+
+      <!-- Backend & API -->
+      <div class="col-md-3 col-sm-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-code-slash display-5 text-primary" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Backend &amp; API Systems</h3>
+          <p class="text-muted small mb-0">
+            Python, Flask, FastAPI, PostgreSQL, MySQL, REST &amp; GraphQL
+          </p>
+        </div>
+      </div>
+
+      <!-- IoT -->
+      <div class="col-md-3 col-sm-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-diagram-3 display-5 text-success" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">IoT &amp; Edge Systems</h3>
+          <p class="text-muted small mb-0">
+            Cyber-Physical Systems, Distributed Edge Computing
+          </p>
+        </div>
+      </div>
+
+      <!-- Automation -->
+      <div class="col-md-3 col-sm-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-gear display-5 text-warning" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Automation &amp; DevOps</h3>
+          <p class="text-muted small mb-0">
+            Bash, Python, Ansible, CI/CD, Monitoring Systems
+          </p>
+        </div>
+      </div>
+
+      <!-- Research -->
+      <div class="col-md-3 col-sm-6 text-center">
+        <div class="p-4 border rounded-3 bg-white shadow-sm h-100">
+          <i class="bi bi-cpu display-5 text-secondary" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Research &amp; Innovation</h3>
+          <p class="text-muted small mb-0">
+            AI Integration, Smart Systems, Optimisation
+          </p>
+        </div>
+      </div>
+
+    </div>
   </div>
 </section>
+
+<section class="py-5">
+  <div class="container card border-0 shadow-sm p-3 p-md-4">
+    <h2 class="text-center mb-4 fw-semibold">Scalable IT Infrastructure &amp; Systems</h2>
+    <img src="{{ url_for('static', filename='images/infographic.png') }}"
+         class="img-fluid rounded-3 shadow-sm"
+         width="2634"
+         height="1235"
+         loading="lazy"
+         decoding="async"
+         alt="Infographic illustrating Isiaka Mosudi's experience across scalable IT infrastructure, networking, and Linux systems">
+    <div class="card-body">
+      <p class="lead mb-0">
+        Linux-certified IT Infrastructure Specialist (<strong>LPIC-1</strong>, <strong>CompTIA Linux+</strong>) with over a decade of experience managing high-availability enterprise environments.
+        Bridges traditional data centre operations with modern cloud-native, automated solutions. View the
+        <a href="{{ url_for('portfolio') }}" aria-label="View CV and portfolio summary">Portfolio &amp; CV</a> for a concise overview.
+      </p>
+    </div>
+  </div>
+</section>
+
 <!-- Featured Projects Section -->
-<section class="py-5 bg-light">
+<section class="py-5 bg-light rounded-4">
   <div class="container">
     <h2 class="text-center mb-4 fw-semibold">Featured Projects</h2>
     <div class="row g-4">
 
-      <!-- Enterprise Network Infrastructure -->
-       <!-- Own Virtualisation Infrastructure -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100 border-0">
-            <img src="{{ url_for('static', filename='images/kvm_gluster_infra_project.png') }}"
-                class="card-img-top"
-                alt="KVM and GlusterFS Virtualisation Infrastructure">
-            <div class="card-body">
-                <h5 class="card-title">Own Virtualisation Infrastructure</h5>
-                <p class="card-text small text-muted">
-                A self-managed KVM-based virtualisation setup spanning geographically separated colocation facilities, ensuring redundancy with GlusterFS replication.
-                </p>
-                <a href="{{ url_for('kvm_gluster_infra') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
-            </div>
-            </div>
+      <!-- Own Virtualisation Infrastructure -->
+      <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+          <img src="{{ url_for('static', filename='images/kvm_gluster_infra_project.png') }}"
+               class="card-img-top"
+               width="1024"
+               height="640"
+               loading="lazy"
+               decoding="async"
+               alt="Diagram of KVM and GlusterFS virtualisation infrastructure">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Own Virtualisation Infrastructure</h3>
+            <p class="card-text small text-muted flex-grow-1">
+              A self-managed KVM-based virtualisation setup spanning geographically separated colocation facilities, ensuring redundancy with GlusterFS replication.
+            </p>
+            <a href="{{ url_for('kvm_gluster_infra') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
+          </div>
         </div>
-      
+      </div>
+
+      <!-- Enterprise Network Infrastructure -->
       <div class="col-md-4">
         <div class="card shadow-sm h-100 border-0">
           <img src="{{ url_for('static', filename='images/enterprise_network_project.png') }}"
                class="card-img-top"
-               alt="Enterprise Network Infrastructure Diagram">
-          <div class="card-body">
-            <h5 class="card-title">Enterprise Network Infrastructure</h5>
-            <p class="card-text small text-muted">
+               width="800"
+               height="500"
+               loading="lazy"
+               decoding="async"
+               alt="Enterprise multi-VLAN network infrastructure diagram">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Enterprise Network Infrastructure</h3>
+            <p class="card-text small text-muted flex-grow-1">
               A comprehensive configuration of a multi-VLAN enterprise network architecture integrating routing, NAT, and security.
             </p>
-            <!--ul class="small text-muted ps-3 mb-3">
-              <li>Enterprise-class VLAN and IP schema with NAT/PAT routing</li>
-              <li>Mermaid-based topology visualisation and structured Markdown documentation</li>
-              <li>SSH, SNMP, and NTP configuration for secure management and monitoring</li>
-            </ul-->
-            <a href="{{ url_for('network_infra') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
+            <a href="{{ url_for('network_infra') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
           </div>
         </div>
       </div>
 
-
-       <!-- Infrastructure Monitoring & Alerting System -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100 border-0">
-                <img src="{{ url_for('static', filename='images/infra_monitoring_project.png') }}"
-                    class="card-img-top"
-                    alt="Infrastructure Monitoring and Alerting Dashboard">
-                <div class="card-body">
-                    <h5 class="card-title">Infra. Monitoring & Alerting System</h5>
-                    <p class="card-text small text-muted">
-                    A scalable network and server monitoring solution built on Icinga2, providing flexible distributed monitoring.
-                    </p>
-                    <a href="{{ url_for('infra_monitoring') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
-                </div>
-            </div>
+      <!-- Infrastructure Monitoring & Alerting System -->
+      <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+          <img src="{{ url_for('static', filename='images/infra_monitoring_project.png') }}"
+               class="card-img-top"
+               width="800"
+               height="500"
+               loading="lazy"
+               decoding="async"
+               alt="Icinga2 distributed monitoring and alerting architecture">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Infra. Monitoring &amp; Alerting System</h3>
+            <p class="card-text small text-muted flex-grow-1">
+              A scalable network and server monitoring solution built on Icinga2, providing flexible distributed monitoring.
+            </p>
+            <a href="{{ url_for('infra_monitoring') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
+          </div>
         </div>
+      </div>
 
-       
-        
+      <!-- Point-to-Point Wireless Link -->
+      <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-0">
+          <img src="{{ url_for('static', filename='images/LASSRA_1.jpg') }}"
+               class="card-img-top"
+               width="530"
+               height="359"
+               loading="lazy"
+               decoding="async"
+               alt="Field photo from the LASRRA long-distance point-to-point wireless link survey">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">LASRRA Point-to-Point Link</h3>
+            <p class="card-text small text-muted flex-grow-1">
+              Long-distance wireless line-of-sight survey covering 34.99 km between Alausa (Ikeja) and Sangotedo.
+            </p>
+            <a href="{{ url_for('point_to_point') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
+          </div>
+        </div>
+      </div>
+
       <!-- IoT-Based Adaptive Sensor Network -->
       <div class="col-md-4">
         <div class="card shadow-sm h-100 border-0">
-          <img src="{{ url_for('static', filename='images/adaptive_iot_project.png') }}" 
-               class="card-img-top" 
-               alt="IoT Adaptive Sensor Network for Smart Agriculture">
-          <div class="card-body">
-            <h5 class="card-title">IoT-Based Adaptive Sensor Network</h5>
-            <p class="card-text small text-muted">
+          <img src="{{ url_for('static', filename='images/adaptive_iot_project.png') }}"
+               class="card-img-top"
+               width="800"
+               height="500"
+               loading="lazy"
+               decoding="async"
+               alt="IoT adaptive sensor network architecture for smart agriculture">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">IoT-Based Adaptive Sensor Network</h3>
+            <p class="card-text small text-muted flex-grow-1">
               An energy-efficient system for agricultural monitoring, optimised for West African farm settlements.
             </p>
-            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
+            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
           </div>
         </div>
       </div>
-
-      <div class="col-md-4">
-            <div class="card shadow-sm h-100 border-0">
-            
-            <div class="card-body">
-                <h5 class="card-title"></h5>
-            </div>
-            </div>
-        </div>
 
       <!-- Moving Window QR Attendance -->
       <div class="col-md-4">
         <div class="card shadow-sm h-100 border-0">
-          <img src="{{ url_for('static', filename='images/moving_window_project.png') }}" 
-               class="card-img-top" 
-               alt="Moving Window QR Attendance">
-          <div class="card-body">
-            <h5 class="card-title">Moving Window QR Attendance</h5>
-            <p class="card-text small text-muted">
+          <img src="{{ url_for('static', filename='images/moving_window_project.png') }}"
+               class="card-img-top"
+               width="800"
+               height="500"
+               loading="lazy"
+               decoding="async"
+               alt="Moving window dynamic QR attendance validation diagram">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Moving Window QR Attendance</h3>
+            <p class="card-text small text-muted flex-grow-1">
               A secure, low-cost lecture attendance system based on dynamic QR codes and time-based validation.
             </p>
-            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
+            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
           </div>
         </div>
       </div>
 
-      <!-- Creovue Analytics Tool -->
-      <!--div class="col-md-4">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="{{ url_for('static', filename='images/creovue_project.png') }}" 
-               class="card-img-top" 
-               alt="Creovue Analytics Tool dashboard mockup">
-          <div class="card-body">
-            <h5 class="card-title">Creovue Analytics Tool</h5>
-            <p class="card-text small text-muted">
-              A Flask-based prototype for YouTube creators, offering insights on engagement, performance metrics, 
-              and AI-driven optimisation recommendations.
-            </p>
-            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm">Learn More</a>
-          </div>
-        </div>
-      </div-->
-
     </div>
   </div>
 </section>
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    Toastify({
-      text: "Welcome to my professional profile",
-      duration: 3500,
-      close: true,
-      gravity: "top",
-      position: "right",
-      backgroundColor: "#0d6efd",
-      stopOnFocus: true
-    }).showToast();
-  });
-</script>
 
 {% endblock %}

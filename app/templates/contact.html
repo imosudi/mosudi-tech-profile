@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="py-5 bg-light">
+<section class="py-5 bg-light rounded-4">
   <div class="container">
     <!-- Section Heading -->
     <div class="text-center mb-5">
-      <h2 class="fw-bold">Get in Touch</h2>
-      <p class="text-muted">
-        Have a project in mind, a research idea, or just want to connect?
-        Send a message — I’ll get back to you promptly.
+      <h1 class="h2 fw-bold">Get in Touch</h1>
+      <p class="text-muted mx-auto" style="max-width: 640px;">
+        Have an IT stability issue in Vienna, an infrastructure project, or a research enquiry?
+        Send a message below or reach out directly via email or WhatsApp.
+      </p>
+      <p class="small text-muted mb-0">
+        <strong>Expected reply time:</strong> <code>[TODO: Owner to confirm, e.g. within 1 business day]</code>
       </p>
     </div>
 
@@ -16,24 +19,30 @@
       <div class="col-md-8 col-lg-6">
         <div class="card shadow-sm border-0">
           <div class="card-body p-4">
-            <form method="POST" action="{{ url_for('contact') }}" id="contactForm">
+            <form method="POST" action="{{ url_for('contact') }}" id="contactForm" novalidate>
               {{ form.hidden_tag() }}
+
+              <!-- Honeypot spam trap (hidden from real users and assistive tech) -->
+              <div class="d-none" aria-hidden="true">
+                {{ form.website.label }}
+                {{ form.website(tabindex="-1", autocomplete="off") }}
+              </div>
 
               <!-- Name -->
               <div class="mb-3">
                 {{ form.name.label(class="form-label fw-semibold") }}
-                {{ form.name(class="form-control", placeholder="Your full name") }}
+                {{ form.name(class="form-control", placeholder="Your full name", autocomplete="name") }}
                 {% if form.name.errors %}
-                  <div class="text-danger small mt-1">{{ form.name.errors[0] }}</div>
+                  <div class="text-danger small mt-1" role="alert">{{ form.name.errors[0] }}</div>
                 {% endif %}
               </div>
 
               <!-- Email -->
               <div class="mb-3">
                 {{ form.email.label(class="form-label fw-semibold") }}
-                {{ form.email(class="form-control", placeholder="you@mioemi.com") }}
+                {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
                 {% if form.email.errors %}
-                  <div class="text-danger small mt-1">{{ form.email.errors[0] }}</div>
+                  <div class="text-danger small mt-1" role="alert">{{ form.email.errors[0] }}</div>
                 {% endif %}
               </div>
 
@@ -48,7 +57,7 @@
                 {{ form.subject.label(class="form-label fw-semibold") }}
                 {{ form.subject(class="form-control", placeholder="Enter a custom subject") }}
                 {% if form.subject.errors %}
-                  <div class="text-danger small mt-1">{{ form.subject.errors[0] }}</div>
+                  <div class="text-danger small mt-1" role="alert">{{ form.subject.errors[0] }}</div>
                 {% endif %}
               </div>
 
@@ -57,23 +66,31 @@
                 {{ form.message.label(class="form-label fw-semibold") }}
                 {{ form.message(class="form-control", rows="5", placeholder="Write your message here...") }}
                 {% if form.message.errors %}
-                  <div class="text-danger small mt-1">{{ form.message.errors[0] }}</div>
+                  <div class="text-danger small mt-1" role="alert">{{ form.message.errors[0] }}</div>
                 {% endif %}
               </div>
 
               <!-- Google reCAPTCHA -->
-              <div class="mb-4 text-center">
+              <div class="mb-3 text-center">
                 <div class="g-recaptcha d-inline-block"
-                     data-sitekey="{{ RECAPTCHA_SITE_KEY }}"></div>
+                     data-sitekey="{{ RECAPTCHA_SITE_KEY }}"
+                     aria-label="Spam protection verification"></div>
                 {% if form.recaptcha.errors %}
-                  <div class="text-danger small mt-1">{{ form.recaptcha.errors[0] }}</div>
+                  <div class="text-danger small mt-1" role="alert">{{ form.recaptcha.errors[0] }}</div>
                 {% endif %}
               </div>
 
               <!-- Submit Button -->
-              <div class="d-grid">
+              <div class="d-grid mb-3">
                 {{ form.submit(class="btn btn-primary btn-lg") }}
               </div>
+
+              <!-- Privacy Notice -->
+              <p class="small text-muted text-center mb-0">
+                By sending this message, your details are processed solely to respond to your enquiry
+                (delivered via AWS SES and protected by reCAPTCHA).
+                See our <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
+              </p>
             </form>
           </div>
         </div>
@@ -82,24 +99,23 @@
 
     <!-- Alternate Contact Options -->
     <div class="text-center mt-4">
-      <small class="text-muted d-block mb-1">
-        Alternatively, reach me via:
-      </small>
-      <div class="d-flex justify-content-center gap-3">
+      <p class="small text-muted mb-2">
+        Alternatively, reach me directly:
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
         <a href="mailto:imosudi@outlook.com" class="text-decoration-none fw-semibold text-primary">
-          <i class="bi bi-envelope-fill me-1"></i> imosudi@outlook.com
+          <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i>imosudi@outlook.com
         </a>
-        <a href="https://wa.me/4368120662665" target="_blank" class="text-decoration-none fw-semibold text-success">
-          <i class="bi bi-whatsapp me-1"></i> WhatsApp Chat
+        <a href="tel:+4368120662665" class="text-decoration-none fw-semibold text-dark">
+          <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>+43 681 20662665
+        </a>
+        <a href="https://wa.me/4368120662665" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold text-success">
+          <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp Chat
         </a>
       </div>
     </div>
   </div>
 </section>
-
-<!-- Toastify -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
 <!-- Google reCAPTCHA API -->
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -110,7 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const category = document.querySelector("#subject_choice");
   const customWrapper = document.querySelector("#custom-subject-wrapper");
 
-  // Toggle custom subject field
   if (category && customWrapper) {
     const toggleCustom = () => {
       customWrapper.style.display = category.value === "other" ? "block" : "none";
@@ -118,41 +133,6 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleCustom();
     category.addEventListener("change", toggleCustom);
   }
-
-  // ✅ Toastify success popup
-  {% if success_message %}
-  Toastify({
-    text: "{{ success_message|escape }}",
-    duration: 4000,
-    close: true,
-    gravity: "top",
-    position: "right",
-    backgroundColor: "#198754",
-    stopOnFocus: true
-  }).showToast();
-  {% endif %}
 });
-</script>
-
-<style>
-.toastify {
-  border-radius: 8px !important;
-  font-weight: 500;
-  font-family: "Poppins", sans-serif;
-}
-</style>
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    // Trigger Toastify popup when this page loads (optional demo)
-    Toastify({
-      text: "Waiting to read from you!",
-      duration: 3000,
-      close: true,
-      gravity: "top",
-      position: "right",
-      backgroundColor: "#0d6efd",
-      stopOnFocus: true
-    }).showToast();
-  });
 </script>
 {% endblock %}

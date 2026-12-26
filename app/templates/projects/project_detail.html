@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5 bg-light rounded-4">
+  <div class="container">
+    <nav aria-label="Breadcrumb" class="mb-4">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('projects') }}">Projects</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ project.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="text-center mb-4">
+      <span class="badge bg-primary mb-2">{{ project.category }}</span>
+      <h1 class="fw-bold text-primary mb-3">{{ project.title }}</h1>
+      <p class="text-muted lead mx-auto" style="max-width: 760px;">
+        {{ project.summary }}
+      </p>
+    </div>
+
+    <!-- Structured metadata bar -->
+    <div class="row g-3 justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body py-3 px-4">
+            <div class="row g-3 text-center text-md-start small">
+              <div class="col-md-4">
+                <strong class="d-block text-muted text-uppercase">Role</strong>
+                <span>{{ project.role }}</span>
+              </div>
+              <div class="col-md-4">
+                <strong class="d-block text-muted text-uppercase">Date / Period</strong>
+                <span>{{ project.date }}</span>
+              </div>
+              <div class="col-md-4">
+                <strong class="d-block text-muted text-uppercase">Status</strong>
+                <span>{{ project.status }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if project.image %}
+    <div class="text-center mb-5">
+      <img src="{{ url_for('static', filename=project.image) }}"
+           alt="{{ project.image_alt or project.title }}"
+           loading="lazy"
+           decoding="async"
+           class="img-fluid rounded shadow-sm"
+           style="max-height: 420px; object-fit: contain;">
+    </div>
+    {% endif %}
+
+    <div class="row g-4 justify-content-center mb-5">
+      <div class="col-lg-5">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">Problem Statement</h2>
+            <p class="mb-0 text-muted">{{ project.problem }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">Outcome &amp; Metrics</h2>
+            <p class="mb-0 text-muted">{{ project.outcome }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">Key Highlights</h2>
+            <ul class="list-unstyled mb-0">
+              {% for f, i in project.features|zip(project.icons) %}
+              <li class="mb-2"><i class="bi bi-{{ i }} me-2 text-primary" aria-hidden="true"></i>{{ f }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">Technology Stack</h2>
+            <ul class="list-inline mb-0">
+              {% for tech in project.stack %}
+              <li class="list-inline-item mb-2"><span class="badge bg-dark fs-6">{{ tech }}</span></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center mb-4">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h2 class="h6 fw-semibold mb-1">Repository &amp; Demo Links</h2>
+              {% if project.repo_url or project.demo_url %}
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  {% if project.repo_url %}
+                  <a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark">
+                    <i class="bi bi-github me-1" aria-hidden="true"></i>Source Repository
+                  </a>
+                  {% endif %}
+                  {% if project.demo_url %}
+                  <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Live Demo / Feed
+                  </a>
+                  {% endif %}
+                </div>
+              {% else %}
+                <p class="small text-muted mb-0">
+                  <code>[TODO: {{ project.owner_todo }}]</code>
+                </p>
+              {% endif %}
+            </div>
+            <p class="small text-muted mb-0">
+              Last updated: <time datetime="{{ project.lastmod }}">{{ project.lastmod }}</time>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{{ url_for('projects') }}" class="btn btn-outline-primary me-2">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Projects
+      </a>
+      <a href="{{ url_for('contact') }}" class="btn btn-primary">
+        Discuss This Project
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

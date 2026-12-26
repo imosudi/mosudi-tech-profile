@@ -1,0 +1,409 @@
+"""Structured catalogue of projects so every entry has its own canonical page."""
+
+from __future__ import annotations
+
+# Projects that have bespoke hand-crafted routes/templates.
+CUSTOM_PROJECTS: list[dict] = [
+    {
+        "slug": "network-infrastructure",
+        "url_endpoint": "network_infra",
+        "title": "Enterprise Network Infrastructure",
+        "category": "Networking",
+        "date": "2025-03-19",
+        "status": "Documented",
+        "summary": (
+            "A comprehensive configuration and documentation of a multi-VLAN enterprise network "
+            "architecture integrating routing, NAT, and security controls for a mid-sized organisation."
+        ),
+        "features": [
+            "Enterprise-class VLAN and IP schema with NAT/PAT routing",
+            "Mermaid-based topology visualisation and structured Markdown documentation",
+            "SSH, SNMP, and NTP configuration for secure management and monitoring",
+        ],
+        "icons": ["diagram-3", "shield-lock", "hdd-network"],
+    },
+    {
+        "slug": "kvm-virtualisation",
+        "url_endpoint": "kvm_gluster_infra",
+        "title": "Own Virtualisation Infrastructure",
+        "category": "Infrastructure",
+        "date": "TODO: Owner to confirm date range",
+        "status": "Production / Case Study",
+        "summary": (
+            "Implementation of a self-managed KVM-based virtualisation environment spanning "
+            "MTN Nigeria Data Centre and a remote UK colocation facility, achieving replication "
+            "through GlusterFS across a pfSense site-to-site VPN."
+        ),
+        "features": [
+            "Dual-site virtualisation with KVM and libvirt on Ubuntu Server",
+            "GlusterFS replicated storage for redundancy and fault tolerance",
+            "Vyatta Router OS and pfSense integration for routing, VPN, and firewalling",
+        ],
+        "icons": ["hdd-network", "router", "shield-lock"],
+    },
+    {
+        "slug": "icinga2-monitoring-system",
+        "url_endpoint": "infra_monitoring",
+        "title": "Infrastructure Monitoring & Alerting System",
+        "category": "Monitoring",
+        "date": "TODO: Owner to confirm date range",
+        "status": "Documented",
+        "summary": (
+            "A scalable network and server monitoring solution built on Icinga2, providing "
+            "distributed monitoring, flexible alerting, and infrastructure visibility."
+        ),
+        "features": [
+            "Icinga2 core with distributed monitoring across AWS EC2 and Docker",
+            "HTTP and MySQL service health checks via Nagios plugins",
+            "Icinga Web 2 interface backed by MySQL IDO",
+        ],
+        "icons": ["bar-chart", "bell", "server"],
+    },
+    {
+        "slug": "point-to-point",
+        "url_endpoint": "point_to_point",
+        "title": "Point-to-Point Wireless Link Deployment",
+        "category": "Wireless",
+        "date": "TODO: Owner to confirm date",
+        "status": "Completed",
+        "summary": (
+            "Design and field line-of-sight analysis of a 34.99 km point-to-point wireless "
+            "link interconnecting two geographically separated sites."
+        ),
+        "features": [
+            "34.99 km line-of-sight survey between Alausa (Ikeja) and Sangotedo",
+            "GNSS coordinate verification with multiple reference landmarks",
+            "Low-latency wireless bridge design (TODO: owner to confirm measured latency, date, and test conditions)",
+        ],
+        "icons": ["wifi", "router", "arrow-left-right"],
+    },
+]
+
+# Projects rendered using the shared projects/project_detail.html template at /projects/<slug>.
+DETAIL_PROJECTS: list[dict] = [
+    {
+        "slug": "edgenergy",
+        "title": "edgenergy",
+        "category": "Edge & Energy",
+        "date": "2026 (active)",
+        "lastmod": "2026-12-26",
+        "status": "Owner to confirm details",
+        "role": "Creator / Engineer (TODO: Owner to confirm role)",
+        "summary": (
+            "Edge-energy engineering project by Isiaka Mosudi. "
+            "[TODO: Owner to supply verified one-paragraph summary and architecture notes.]"
+        ),
+        "problem": "[TODO: Owner to describe the energy/edge problem addressed by edgenergy.]",
+        "outcome": "[TODO: Owner to supply verified outcome, benchmark, or current milestone.]",
+        "stack": ["Edge Computing", "TODO: Owner to confirm stack"],
+        "features": [
+            "Dedicated project page ready for verified edgenergy summary",
+            "Placeholder for GitHub repository link and demo",
+            "Placeholder for architecture diagram or screenshot",
+        ],
+        "icons": ["lightning-charge", "git", "diagram-3"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm edgenergy GitHub URL, one-paragraph summary, tech stack, dates, and outcome metrics.",
+    },
+    {
+        "slug": "inside-digital-systems",
+        "title": "Inside Digital Systems",
+        "category": "Podcast & Technical Media",
+        "date": "2026 (active)",
+        "lastmod": "2026-12-26",
+        "status": "Owner to confirm feed & episodes",
+        "role": "Host / Creator",
+        "summary": (
+            "Podcast and technical deep-dives exploring how networks, Linux servers, and digital "
+            "systems behave in practice. [TODO: Owner to confirm podcast feed URL and episode titles.]"
+        ),
+        "problem": (
+            "Bridging textbook theory and day-to-day infrastructure engineering with concise, "
+            "practitioner-focused audio explanations."
+        ),
+        "outcome": "[TODO: Owner to add published episode titles, RSS/feed link, and release dates.]",
+        "stack": ["Podcast / RSS", "Systems Engineering", "Infrastructure"],
+        "features": [
+            "Dedicated landing page ready for RSS feed link and podcast platforms",
+            "Structured slot for episode titles, notes, and transcripts",
+            "Cross-linked from homepage proof section for engineers and readers",
+        ],
+        "icons": ["broadcast", "mic", "rss"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm Inside Digital Systems RSS feed URL, listening links, and published episode titles.",
+    },
+    {
+        "slug": "iot-adaptive-sensor-network",
+        "title": "IoT-Based Adaptive Sensor Network",
+        "category": "IoT & Research",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Research Prototype",
+        "role": "Lead Researcher / Engineer",
+        "summary": (
+            "A smart agricultural monitoring framework designed for West African farm settlements. "
+            "Uses adaptive sensing algorithms to adjust sensor sleep cycles based on environmental "
+            "conditions — balancing power efficiency and data reliability."
+        ),
+        "problem": (
+            "Fixed-interval agricultural sensors deplete battery reserves quickly in remote, "
+            "off-grid farm settlements where maintenance visits are infrequent."
+        ),
+        "outcome": (
+            "Simulation demonstrated adaptive scheduling behaviour logged over MQTT. "
+            "[TODO: Owner to supply measured power-saving percentage, test date, and conditions.]"
+        ),
+        "stack": ["Embedded Java", "MQTT", "Adaptive Sensing", "IoT Simulation"],
+        "features": [
+            "Embedded Java simulation with dynamic sensor scheduling",
+            "Wireless data collection and MQTT integration",
+            "Performance analytics via adaptive interval logging",
+        ],
+        "icons": ["cpu", "wifi", "graph-up"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": "images/adaptive_iot_project.png",
+        "image_alt": "Architecture diagram of the IoT adaptive sensor network for smart agriculture",
+        "owner_todo": "Confirm dates, GitHub repo link (if public), and quantitative battery/reliability metrics.",
+    },
+    {
+        "slug": "moving-window-qr-attendance",
+        "title": "Moving Window QR Attendance System",
+        "category": "Backend & Security",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Prototype",
+        "role": "Designer / Backend Developer",
+        "summary": (
+            "A cost-effective lecture attendance tracking solution leveraging dynamically changing "
+            "QR codes to reduce proxy attendance without relying on GPS or Wi-Fi proximity."
+        ),
+        "problem": (
+            "Static QR codes or paper sign-in sheets are trivial to share remotely, while "
+            "biometric or GPS-based attendance tools add cost and privacy friction."
+        ),
+        "outcome": (
+            "Server-side API validates rotating encrypted payloads within adaptive time windows; "
+            "offline client handling remains planned. [TODO: Owner to confirm repo/demo link and pilot results.]"
+        ),
+        "stack": ["Python", "REST API", "Dynamic QR Codes", "Time-Based Validation"],
+        "features": [
+            "Encrypted payload validation via adaptive time windows",
+            "Server-side API for QR generation and verification",
+            "Client-side rendering with offline handling (planned)",
+        ],
+        "icons": ["shield-lock", "cloud-arrow-up", "phone"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": "images/moving_window_project.png",
+        "image_alt": "Diagram showing moving time-window validation for dynamic QR lecture attendance",
+        "owner_todo": "Confirm dates, repo/demo link, and any classroom pilot metrics.",
+    },
+    {
+        "slug": "carstand-marketplace",
+        "title": "CarStand — Smart Vehicle Marketplace",
+        "category": "Mobile & Full-Stack",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Project Entry",
+        "role": "TODO: Owner to confirm role",
+        "summary": (
+            "A mobile-first car marketplace for buyers, sellers, and swappers in Nigeria, "
+            "integrating secure messaging, media listings, and premium monetisation."
+        ),
+        "problem": (
+            "Fragmented vehicle listings and informal chat workflows made comparing cars, "
+            "verifying enquiries, and arranging swaps inefficient."
+        ),
+        "outcome": "[TODO: Owner to supply status, user/pilot metrics, and public repo or store link.]",
+        "stack": ["Flutter", "Firebase", "In-App Chat", "Media Storage"],
+        "features": [
+            "Secure chat with voice/video calls",
+            "Boosted listings and analytics dashboard",
+            "Developed using Flutter and Firebase",
+        ],
+        "icons": ["chat-dots", "broadcast-pin", "phone"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm role, dates, screenshot, repo/demo link, and outcome.",
+    },
+    {
+        "slug": "creovue-analytics",
+        "title": "Creovue Analytics Tool (Prototype)",
+        "category": "Web & Analytics",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Prototype",
+        "role": "Developer",
+        "summary": (
+            "A Flask-based prototype that assists content creators in tracking engagement, "
+            "video metrics, and optimisation opportunities for YouTube channels."
+        ),
+        "problem": (
+            "Creators often need a simplified view linking publishing habits and engagement "
+            "trends without wading through complex raw studio exports."
+        ),
+        "outcome": "[TODO: Owner to confirm repo link, demo screenshots, and current status.]",
+        "stack": ["Python", "Flask", "REST API", "Analytics Dashboard"],
+        "features": [
+            "Real-time performance dashboard",
+            "AI-assisted content insights (prototype)",
+            "Modular API-first architecture",
+        ],
+        "icons": ["graph-up-arrow", "pie-chart", "file-earmark-code"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": "images/creovue_project.png",
+        "image_alt": "Mockup of the Creovue Flask analytics dashboard for content creators",
+        "owner_todo": "Confirm dates, repo/demo link, and current prototype status.",
+    },
+    {
+        "slug": "sentinelpi",
+        "title": "SentinelPi — Intelligent Infrastructure Surveillance",
+        "category": "IoT & Edge Security",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Research Concept / Prototype",
+        "role": "Researcher / Architect",
+        "summary": (
+            "An IoT-driven cyber-physical framework for detecting infrastructure vandalism "
+            "and theft using distributed edge sensors and machine learning."
+        ),
+        "problem": (
+            "Remote utility and telecom infrastructure suffers vandalism and theft where "
+            "continuous central video streaming is too costly in power and bandwidth."
+        ),
+        "outcome": "[TODO: Owner to confirm simulation results, dates, and publication/repo links.]",
+        "stack": ["Edge Computing", "Fog Computing", "Python", "Anomaly Detection"],
+        "features": [
+            "Edge-based anomaly detection with fog computing",
+            "Hierarchical L0–L4 node simulation",
+            "Cloud sync and adaptive node metrics",
+        ],
+        "icons": ["camera-video", "diagram-3", "cloud-check"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm dates, diagram, repo/paper link, and evaluation results.",
+    },
+    {
+        "slug": "geo-mec",
+        "title": "GEO-MEC — Geographic Context-Aware Mobility Management",
+        "category": "Edge & 6G Research",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Research Framework",
+        "role": "Researcher",
+        "summary": (
+            "A research-driven edge computing framework integrating predictive mobility analytics "
+            "and geospatial intelligence for next-generation 6G edge orchestration."
+        ),
+        "problem": (
+            "Mobile edge workloads experience service interruption when handovers ignore "
+            "geographic context and predicted movement trajectories."
+        ),
+        "outcome": "[TODO: Owner to confirm paper citation (e.g. IEEE SMC 2025 if applicable), dates, and link.]",
+        "stack": ["Multi-Access Edge Computing (MEC)", "Cyber-Physical Systems", "Geospatial Analytics"],
+        "features": [
+            "Predictive mobility using geographic context",
+            "Edge orchestration aimed at lower-latency handovers",
+            "Built upon MEC and CPS integration concepts",
+        ],
+        "icons": ["globe", "router", "lightning"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm publication/IEEE SMC link, dates, diagram, and quantitative findings.",
+    },
+    {
+        "slug": "iotlibre",
+        "title": "IoTLibre — Open IoT Management Platform",
+        "category": "IoT & Microservices",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Project Entry",
+        "role": "Developer / Architect",
+        "summary": (
+            "A modular open-source IoT orchestration platform for device, data, and "
+            "rule-based automation management supporting BLE, MQTT, and REST APIs."
+        ),
+        "problem": (
+            "Small teams often stitch together incompatible brokers and dashboards when "
+            "onboarding heterogeneous BLE and MQTT devices."
+        ),
+        "outcome": "[TODO: Owner to confirm GitHub repo link, status, and supported device metrics.]",
+        "stack": ["Python", "Flask Microservices", "MQTT", "BLE", "REST API"],
+        "features": [
+            "Unified device provisioning and monitoring",
+            "Extensible module interface with Flask microservices",
+            "Token-based security and data flow control",
+        ],
+        "icons": ["hdd-network", "code-square", "lock"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm GitHub repo link, dates, diagram, and licence.",
+    },
+    {
+        "slug": "dynamic-fog-simulation",
+        "title": "Dynamic Fog Network Simulation",
+        "category": "Simulation & Research",
+        "date": "TODO: Owner to confirm dates",
+        "lastmod": "2026-12-26",
+        "status": "Simulation Tool",
+        "role": "Developer / Researcher",
+        "summary": (
+            "A Python-based simulation of multi-layer fog networks for agricultural IoT "
+            "environments, tracking adaptive node health, PLR, CPU, and RTT over time."
+        ),
+        "problem": (
+            "Evaluating multi-layer fog topologies directly on field hardware is slow and "
+            "expensive before key KPIs (PLR, RTT, CPU load) are understood."
+        ),
+        "outcome": (
+            "Exports structured JSON and CSV logs per simulation run with Matplotlib plots. "
+            "[TODO: Owner to confirm repo link, dates, and sample benchmark plot.]"
+        ),
+        "stack": ["Python", "Matplotlib", "JSON / CSV Telemetry", "Fog Networking"],
+        "features": [
+            "Node-level KPI tracking and anomaly detection",
+            "Matplotlib visualisation with persistent polling",
+            "Exportable JSON and CSV logs per simulation run",
+        ],
+        "icons": ["activity", "bar-chart-line", "filetype-csv"],
+        "repo_url": None,
+        "demo_url": None,
+        "image": None,
+        "image_alt": None,
+        "owner_todo": "Confirm GitHub repo link, dates, sample chart image, and key findings.",
+    },
+]
+
+DETAIL_PROJECTS_BY_SLUG: dict[str, dict] = {p["slug"]: p for p in DETAIL_PROJECTS}
+
+
+def get_project_by_slug(slug: str) -> dict | None:
+    return DETAIL_PROJECTS_BY_SLUG.get(slug)
+
+
+def get_project_sitemap_entries(site_url: str) -> list[dict]:
+    return [
+        {
+            "loc": f"{site_url}/projects/{p['slug']}",
+            "lastmod": p.get("lastmod", "2026-12-26"),
+            "changefreq": "monthly",
+            "priority": "0.6",
+        }
+        for p in DETAIL_PROJECTS
+    ]

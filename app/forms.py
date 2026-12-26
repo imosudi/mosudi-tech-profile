@@ -47,6 +47,9 @@ class ContactForm(FlaskForm):
     subject = StringField("Subject or Topic", validators=[Optional(), Length(max=100)])
     message = TextAreaField("Message", validators=[DataRequired(), Length(min=10)])
 
+    # Lightweight honeypot field to catch automated spam bots (hidden from humans via CSS/aria-hidden)
+    website = StringField("Website", validators=[Optional(), Length(max=100)])
+
     # ✅ Add Google reCAPTCHA v2
     recaptcha = RecaptchaField()
 

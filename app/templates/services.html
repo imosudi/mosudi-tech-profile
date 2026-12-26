@@ -5,13 +5,21 @@
 <!-- HERO -->
 <section class="py-5 bg-dark text-white rounded-4 shadow">
   <div class="text-center px-4">
-    <h1 class="fw-bold mb-3">Reliable IT - Without Surprises</h1>
-    <p class="lead text-light mb-4">
-      Structured systems. Stable networks. Verified backups.
+    <p class="text-uppercase small text-warning mb-2" style="letter-spacing: 0.08em;">
+      Vienna, Austria · SME IT Support &amp; Infrastructure
     </p>
-    <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg px-4">
-      Request Assistance
-    </a>
+    <h1 class="fw-bold mb-3">Reliable IT — Without Surprises</h1>
+    <p class="lead text-light mb-4">
+      Structured systems. Stable networks. Verified backups. Clear euro pricing.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{{ url_for('contact') }}" class="btn btn-warning btn-lg fw-semibold px-4">
+        Request Assistance
+      </a>
+      <a href="#german-summary" class="btn btn-outline-light btn-lg px-4">
+        Kurzübersicht (DE)
+      </a>
+    </div>
   </div>
 </section>
 
@@ -19,19 +27,20 @@
 <!-- FAST FIX -->
 <section class="py-5">
   <h2 class="text-center fw-semibold mb-2">Immediate Problem Fixes</h2>
-  <p class="text-center text-muted mb-5">Fast resolution of critical issues.</p>
+  <p class="text-center text-muted mb-5">Focused diagnosis and resolution of recurring office IT issues.</p>
 
   <div class="row g-4">
 
     <div class="col-md-4">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-wifi display-6 text-primary mb-3"></i>
-          <h5>Wi-Fi Stabilisation</h5>
+          <i class="bi bi-wifi display-6 text-primary mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Wi-Fi Stabilisation</h3>
+          {# TODO: Owner approves final wording (softened from "Permanent resolution") #}
           <p class="small text-muted">
-            Permanent resolution of unstable or slow wireless connectivity.
+            Root-cause diagnosis and lasting stabilisation of unstable or slow wireless connectivity.
           </p>
-          <div class="price-tag">€120 - €220</div>
+          <div class="price-tag fw-bold">€120 – €220</div>
         </div>
       </div>
     </div>
@@ -39,12 +48,12 @@
     <div class="col-md-4">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-router display-6 text-primary mb-3"></i>
-          <h5>Internet Dropout Repair</h5>
+          <i class="bi bi-router display-6 text-primary mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Internet Dropout Repair</h3>
           <p class="small text-muted">
             Diagnosis and correction of router, NAT, and DHCP conflicts.
           </p>
-          <div class="price-tag">€140 fixed</div>
+          <div class="price-tag fw-bold">€140 fixed</div>
         </div>
       </div>
     </div>
@@ -52,12 +61,12 @@
     <div class="col-md-4">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-hdd-network display-6 text-primary mb-3"></i>
-          <h5>Shared Folder / NAS Access</h5>
+          <i class="bi bi-hdd-network display-6 text-primary mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Shared Folder / NAS Access</h3>
           <p class="small text-muted">
             Restore secure file access and permission structure.
           </p>
-          <div class="price-tag">€120</div>
+          <div class="price-tag fw-bold">€120</div>
         </div>
       </div>
     </div>
@@ -67,7 +76,7 @@
 
 
 <!-- STABILITY PACKAGES -->
-<section class="py-5 bg-light rounded-4">
+<section class="py-5 bg-light rounded-4 px-3 px-md-4">
   <h2 class="text-center fw-semibold mb-2">Office Stability Packages</h2>
   <p class="text-center text-muted mb-5">
     Structured preventive configuration for long-term reliability.
@@ -78,12 +87,13 @@
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-diagram-3 display-6 text-success mb-3"></i>
-          <h5>Office Never Stops</h5>
+          <i class="bi bi-diagram-3 display-6 text-success mb-3" aria-hidden="true"></i>
+          {# TODO: Owner approves final package name (softened from "Office Never Stops") #}
+          <h3 class="h5">Office Network Resilience</h3>
           <p class="small text-muted">
-            Structured network design preventing outages and device conflicts.
+            Structured network design aimed at reducing outages and device conflicts.
           </p>
-          <div class="price-tag">€380 - €650</div>
+          <div class="price-tag fw-bold">€380 – €650</div>
         </div>
       </div>
     </div>
@@ -91,12 +101,12 @@
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-envelope-check display-6 text-success mb-3"></i>
-          <h5>Email Reliability Setup</h5>
+          <i class="bi bi-envelope-check display-6 text-success mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Email Reliability Setup</h3>
           <p class="small text-muted">
             SPF, DKIM and delivery corrections for dependable communication.
           </p>
-          <div class="price-tag">€280 - €520</div>
+          <div class="price-tag fw-bold">€280 – €520</div>
         </div>
       </div>
     </div>
@@ -104,12 +114,12 @@
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-shield-lock display-6 text-success mb-3"></i>
-          <h5>Automatic Backup Protection</h5>
+          <i class="bi bi-shield-lock display-6 text-success mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Automatic Backup Protection</h3>
           <p class="small text-muted">
             Encrypted daily backups with restore verification.
           </p>
-          <div class="price-tag">€420 setup</div>
+          <div class="price-tag fw-bold">€420 setup</div>
         </div>
       </div>
     </div>
@@ -117,12 +127,12 @@
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-laptop display-6 text-success mb-3"></i>
-          <h5>Secure Remote Office</h5>
+          <i class="bi bi-laptop display-6 text-success mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Secure Remote Office</h3>
           <p class="small text-muted">
             Controlled VPN access without exposing internal infrastructure.
           </p>
-          <div class="price-tag">€320 - €600</div>
+          <div class="price-tag fw-bold">€320 – €600</div>
         </div>
       </div>
     </div>
@@ -143,12 +153,12 @@
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-activity display-6 text-warning mb-3"></i>
-          <h5>Monitoring Care</h5>
+          <i class="bi bi-activity display-6 text-warning mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Monitoring Care</h3>
           <p class="small text-muted">
             Uptime monitoring, disk alerts, and backup verification.
           </p>
-          <div class="price-tag">€39 - €79 / month</div>
+          <div class="price-tag fw-bold">€39 – €79 / month</div>
         </div>
       </div>
     </div>
@@ -159,12 +169,12 @@
           Most Selected
         </span>
         <div class="card-body">
-          <i class="bi bi-shield-check display-6 text-warning mb-3"></i>
-          <h5>Full Stability Care</h5>
+          <i class="bi bi-shield-check display-6 text-warning mb-3" aria-hidden="true"></i>
+          <h3 class="h5">Full Stability Care</h3>
           <p class="small text-muted">
             Priority support and structured preventative maintenance.
           </p>
-          <div class="price-tag">€120 - €240 / month</div>
+          <div class="price-tag fw-bold">€120 – €240 / month</div>
         </div>
       </div>
     </div>
@@ -172,171 +182,282 @@
   </div>
 </section>
 
-<!-- ===== API & BACKEND AUTOMATION ===== -->
-<section class="py-5 bg-light">
-    <div class="container">
-  
-      <div class="text-center mb-5">
-        <h2 class="fw-bold">
-          <i class="bi bi-diagram-3 me-2"></i>API & Business Automation
-        </h2>
-        <p class="text-muted">
-          Connect your systems, eliminate manual work, and make your software talk to each other.
-          Reliable backend services designed for real operations.
-        </p>
+
+<!-- SERVICE AREA, RESPONSE TIME & EXCLUSIONS -->
+<section class="py-5 bg-light rounded-4 px-3 px-md-4 mb-5">
+  <div class="container">
+    <h2 class="text-center fw-semibold mb-4">Scope, Service Area &amp; Commitments</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h6 fw-bold text-primary mb-2">
+              <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Service Area
+            </h3>
+            <p class="small text-muted mb-0">
+              Vienna, Austria (on-site and remote support for SMEs and offices).
+              <span class="d-block mt-2">
+                <code>[TODO: Owner to confirm exact Vienna districts covered and travel radius/fee outside Vienna.]</code>
+              </span>
+            </p>
+          </div>
+        </div>
       </div>
-  
-      <div class="row g-4">
-  
-        <!-- Custom API Development -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-code-slash text-primary me-2"></i>Custom REST APIs
-              </h5>
-              <p class="text-muted small">
-                Structured backend services for web apps, mobile apps, and internal tools.
-              </p>
-              <ul class="small">
-                <li>Python (Flask / FastAPI)</li>
-                <li>Authentication & permissions</li>
-                <li>Secure endpoints</li>
-                <li>Documentation included</li>
-              </ul>
-            </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h6 fw-bold text-primary mb-2">
+              <i class="bi bi-clock me-1" aria-hidden="true"></i>Response-Time Commitment
+            </h3>
+            <p class="small text-muted mb-0">
+              Written confirmation of scheduling and scope is sent before work begins.
+              <span class="d-block mt-2">
+                <code>[TODO: Owner to confirm specific response-time SLAs for enquiries vs Care Plan clients.]</code>
+              </span>
+            </p>
           </div>
         </div>
-  
-        <!-- System Integration -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-share text-primary me-2"></i>System Integration
-              </h5>
-              <p class="text-muted small">
-                Connect CRM, ERP, websites, and external providers into one workflow.
-              </p>
-              <ul class="small">
-                <li>GraphQL integration</li>
-                <li>Webhook automation</li>
-                <li>3rd-party APIs</li>
-                <li>Data synchronisation</li>
-              </ul>
-            </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h6 fw-bold text-primary mb-2">
+              <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>What Is Excluded
+            </h3>
+            <ul class="small text-muted ps-3 mb-0">
+              <li>Hardware purchase, replacement parts, and cabling contractors</li>
+              <li>Software licences, domains, and third-party SaaS/cloud subscriptions</li>
+              <li>Out-of-hours emergency call-outs unless agreed in writing</li>
+              <li><code>[TODO: Owner to confirm VAT / Kleinunternehmerregelung display note]</code></li>
+            </ul>
           </div>
         </div>
-  
-        <!-- Database Engineering -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-database text-primary me-2"></i>Database Engineering
-              </h5>
-              <p class="text-muted small">
-                Reliable data storage designed for speed and growth.
-              </p>
-              <ul class="small">
-                <li>PostgreSQL & MySQL design</li>
-                <li>Query optimisation</li>
-                <li>Migration & repair</li>
-                <li>Backup strategy</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-  
-        <!-- Automation -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-gear text-primary me-2"></i>Process Automation
-              </h5>
-              <p class="text-muted small">
-                Replace repetitive office tasks with reliable background automation.
-              </p>
-              <ul class="small">
-                <li>Report generation</li>
-                <li>Email workflows</li>
-                <li>Scheduled jobs</li>
-                <li>Data processing</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-  
-        <!-- Internal Tools -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-window-sidebar text-primary me-2"></i>Internal Dashboards
-              </h5>
-              <p class="text-muted small">
-                Simple management panels for non-technical staff.
-              </p>
-              <ul class="small">
-                <li>Admin interfaces</li>
-                <li>User panels</li>
-                <li>Booking & inventory</li>
-                <li>Secure login systems</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-  
-        <!-- Data Pipelines -->
-        <div class="col-md-6 col-lg-4">
-          <div class="card h-100 shadow-sm border-0">
-            <div class="card-body">
-              <h5 class="fw-semibold">
-                <i class="bi bi-bar-chart-line text-primary me-2"></i>Data Pipelines
-              </h5>
-              <p class="text-muted small">
-                Turn raw operational data into usable information automatically.
-              </p>
-              <ul class="small">
-                <li>ETL pipelines</li>
-                <li>Log processing</li>
-                <li>Monitoring integration</li>
-                <li>Scheduled exports</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-  
       </div>
     </div>
-  </section>
-  
+  </div>
+</section>
+
+
+<!-- ===== API & BACKEND AUTOMATION ===== -->
+<section class="py-5 bg-light rounded-4 px-3 px-md-4">
+  <div class="container">
+
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">
+        <i class="bi bi-diagram-3 me-2" aria-hidden="true"></i>API &amp; Business Automation
+      </h2>
+      <p class="text-muted">
+        Connect your systems, eliminate manual work, and make your software talk to each other.
+        Reliable backend services designed for real operations.
+      </p>
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-code-slash text-primary me-2" aria-hidden="true"></i>Custom REST APIs
+            </h3>
+            <p class="text-muted small">
+              Structured backend services for web apps, mobile apps, and internal tools.
+            </p>
+            <ul class="small mb-0">
+              <li>Python (Flask / FastAPI)</li>
+              <li>Authentication &amp; permissions</li>
+              <li>Secure endpoints</li>
+              <li>Documentation included</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-share text-primary me-2" aria-hidden="true"></i>System Integration
+            </h3>
+            <p class="text-muted small">
+              Connect CRM, ERP, websites, and external providers into one workflow.
+            </p>
+            <ul class="small mb-0">
+              <li>GraphQL integration</li>
+              <li>Webhook automation</li>
+              <li>3rd-party APIs</li>
+              <li>Data synchronisation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-database text-primary me-2" aria-hidden="true"></i>Database Engineering
+            </h3>
+            <p class="text-muted small">
+              Reliable data storage designed for speed and growth.
+            </p>
+            <ul class="small mb-0">
+              <li>PostgreSQL &amp; MySQL design</li>
+              <li>Query optimisation</li>
+              <li>Migration &amp; repair</li>
+              <li>Backup strategy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-gear text-primary me-2" aria-hidden="true"></i>Process Automation
+            </h3>
+            <p class="text-muted small">
+              Replace repetitive office tasks with reliable background automation.
+            </p>
+            <ul class="small mb-0">
+              <li>Report generation</li>
+              <li>Email workflows</li>
+              <li>Scheduled jobs</li>
+              <li>Data processing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-window-sidebar text-primary me-2" aria-hidden="true"></i>Internal Dashboards
+            </h3>
+            <p class="text-muted small">
+              Simple management panels for non-technical staff.
+            </p>
+            <ul class="small mb-0">
+              <li>Admin interfaces</li>
+              <li>User panels</li>
+              <li>Booking &amp; inventory</li>
+              <li>Secure login systems</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h3 class="h5 fw-semibold">
+              <i class="bi bi-bar-chart-line text-primary me-2" aria-hidden="true"></i>Data Pipelines
+            </h3>
+            <p class="text-muted small">
+              Turn raw operational data into usable information automatically.
+            </p>
+            <ul class="small mb-0">
+              <li>ETL pipelines</li>
+              <li>Log processing</li>
+              <li>Monitoring integration</li>
+              <li>Scheduled exports</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 
 <!-- ADVANCED LINUX -->
-<section class="py-5 bg-light rounded-4">
+<section class="py-5">
   <h2 class="text-center fw-semibold mb-4">
-    Advanced Linux & Infrastructure Audit
+    Advanced Linux &amp; Infrastructure Audit
   </h2>
 
   <div class="card service-card border-0 shadow-sm mx-auto" style="max-width: 650px;">
-    <div class="card-body text-center">
-      <i class="bi bi-terminal display-5 text-dark mb-3"></i>
-      <h5>Linux Server Health Audit</h5>
+    <div class="card-body text-center p-4">
+      <i class="bi bi-terminal display-5 text-dark mb-3" aria-hidden="true"></i>
+      <h3 class="h5">Linux Server Health Audit</h3>
       <p class="small text-muted">
         Security hardening, container reliability, performance analysis, and backup integrity validation.
+        Delivered by a Linux-certified engineer (<strong>LPIC-1</strong>, <strong>CompTIA Linux+</strong>).
       </p>
-      <div class="price-tag">€300 - €900</div>
+      <div class="price-tag fw-bold">€300 – €900</div>
     </div>
   </div>
 </section>
+
+
+<!-- GERMAN SUMMARY (DRAFT FOR REVIEW) -->
+<section id="german-summary" class="py-5 bg-light rounded-4 px-3 px-md-4 mb-5" lang="de">
+  <div class="container" style="max-width: 820px;">
+    <h2 class="h4 fw-semibold mb-2">Kurzübersicht auf Deutsch (Wien)</h2>
+    <div class="alert alert-warning small" role="note">
+      <strong>Entwurf — bitte vor Veröffentlichung sprachlich prüfen lassen.</strong>
+      (Arbeitssprache: Englisch; Deutsch für erste Abstimmung.)
+    </div>
+    <p class="mb-2">
+      Zuverlässige IT-Unterstützung für kleine und mittlere Unternehmen (KMU) in Wien — mit klaren Paketpreisen:
+    </p>
+    <ul class="small mb-3">
+      <li><strong>Soforthilfe:</strong> WLAN-Stabilisierung (€120–€220), Internet-Ausfälle beheben (€140 fix), NAS/Ordnerfreigaben (€120).</li>
+      <li><strong>Stabilitätspakete:</strong> Netzwerk-Stabilität (€380–€650), E-Mail-Zustellbarkeit / SPF &amp; DKIM (€280–€520), automatische Backups (€420 Setup), sicheres VPN (€320–€600).</li>
+      <li><strong>Betreuungspakete:</strong> Monitoring Care (€39–€79/Monat), Full Stability Care (€120–€240/Monat).</li>
+      <li><strong>Linux-Server-Audit:</strong> €300–€900 (LPIC-1, CompTIA Linux+).</li>
+    </ul>
+    <p class="small text-muted mb-0">
+      <code>[TODO: Owner to review German wording and confirm VAT/Kleinunternehmer note.]</code>
+    </p>
+  </div>
+</section>
+
+
+<!-- FAQ -->
+{% if faqs %}
+<section class="py-5">
+  <div class="container" style="max-width: 820px;">
+    <h2 class="text-center fw-semibold mb-4">Frequently Asked Questions</h2>
+    <div class="accordion shadow-sm" id="servicesFaq">
+      {% for question, answer in faqs %}
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faqHeading{{ loop.index }}">
+          <button class="accordion-button {% if not loop.first %}collapsed{% endif %}"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faqCollapse{{ loop.index }}"
+                  aria-expanded="{{ 'true' if loop.first else 'false' }}"
+                  aria-controls="faqCollapse{{ loop.index }}">
+            {{ question }}
+          </button>
+        </h3>
+        <div id="faqCollapse{{ loop.index }}"
+             class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+             aria-labelledby="faqHeading{{ loop.index }}"
+             data-bs-parent="#servicesFaq">
+          <div class="accordion-body text-muted small">
+            {{ answer }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 
 <!-- CTA -->
 <section class="text-center py-5">
-  <h3 class="mb-3">Unsure what is failing?</h3>
+  <h2 class="h3 mb-3">Unsure what is failing?</h2>
   <p class="text-muted mb-4">
-    Describe the issue - I will identify the cause and propose a fixed solution.
+    Describe the issue — I will identify the cause and propose a fixed solution.
   </p>
   <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg px-4">
     Request Assistance

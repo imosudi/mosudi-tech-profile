@@ -130,7 +130,7 @@
               [TODO: Owner to confirm one-paragraph summary and GitHub repository link.]
             </span>
           </p>
-          <a href="{{ url_for('projects') }}#edgenergy" class="small fw-semibold text-decoration-none">
+          <a href="{{ url_for('project_detail', slug='edgenergy') }}" class="small fw-semibold text-decoration-none">
             View project entry &rarr;
           </a>
         </div>
@@ -147,7 +147,7 @@
               [TODO: Owner to confirm podcast feed URL and featured episode titles.]
             </span>
           </p>
-          <a href="{{ url_for('projects') }}#inside-digital-systems" class="small fw-semibold text-decoration-none">
+          <a href="{{ url_for('project_detail', slug='inside-digital-systems') }}" class="small fw-semibold text-decoration-none">
             View episode slot &rarr;
           </a>
         </div>
@@ -362,7 +362,7 @@
             <p class="card-text small text-muted flex-grow-1">
               An energy-efficient system for agricultural monitoring, optimised for West African farm settlements.
             </p>
-            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
+            <a href="{{ url_for('project_detail', slug='iot-adaptive-sensor-network') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
           </div>
         </div>
       </div>
@@ -382,7 +382,7 @@
             <p class="card-text small text-muted flex-grow-1">
               A secure, low-cost lecture attendance system based on dynamic QR codes and time-based validation.
             </p>
-            <a href="{{ url_for('projects') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
+            <a href="{{ url_for('project_detail', slug='moving-window-qr-attendance') }}" class="btn btn-outline-primary btn-sm align-self-start">Learn More</a>
           </div>
         </div>
       </div>

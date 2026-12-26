@@ -1,6 +1,8 @@
 import os
+import time
+from collections import defaultdict, deque
 from xml.etree.ElementTree import Element, SubElement, tostring
-from flask import Response, render_template, redirect, url_for, flash
+from flask import Response, abort, render_template, redirect, request, url_for, flash
 from flask_mail import Message
 
 from app.config import RECAPTCHA_SITE_KEY
@@ -8,7 +10,66 @@ from . import app, mail
 from .extensions import db
 from .forms import ContactForm
 from .models import Project
-from .seo import SITE_URL, get_sitemap_entries, professional_service_jsonld
+from .projects_data import (
+    CUSTOM_PROJECTS,
+    DETAIL_PROJECTS,
+    get_project_by_slug,
+    get_project_sitemap_entries,
+)
+from .seo import (
+    SITE_URL,
+    faq_jsonld,
+    get_sitemap_entries,
+    professional_service_jsonld,
+    resolve_seo,
+)
+
+# Simple in-memory contact form rate limiter (per remote IP).
+# NOTE: On multi-process WSGI deployments, enforce rate limiting at Apache/reverse proxy too.
+_CONTACT_RATE_LIMIT = int(os.getenv("CONTACT_RATE_LIMIT", "5"))
+_CONTACT_RATE_WINDOW_SEC = int(os.getenv("CONTACT_RATE_WINDOW_SEC", "600"))
+_contact_submissions: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _is_rate_limited(client_ip: str) -> bool:
+    now = time.monotonic()
+    hits = _contact_submissions[client_ip]
+    while hits and now - hits[0] > _CONTACT_RATE_WINDOW_SEC:
+        hits.popleft()
+    if len(hits) >= _CONTACT_RATE_LIMIT:
+        return True
+    hits.append(now)
+    return False
+
+
+SERVICES_FAQ: list[tuple[str, str]] = [
+    (
+        "Which areas in Vienna do you cover?",
+        "Services are focused on SMEs and offices in Vienna, Austria (on-site and remote). "
+        "Exact districts and outer-radius travel terms are confirmed before booking.",
+    ),
+    (
+        "Are prices fixed or hourly?",
+        "Immediate problem fixes such as Internet Dropout Repair (€140) and Shared Folder / NAS Access (€120) "
+        "are clearly priced up front; range-based packages (€120–€900) are quoted after a short assessment "
+        "before any billable work starts.",
+    ),
+    (
+        "What is excluded from the listed service prices?",
+        "Replacement hardware, software licences, third-party SaaS/cloud subscriptions, cabling contractors, "
+        "and out-of-hours emergency call-outs are excluded unless explicitly quoted in writing.",
+    ),
+    (
+        "How quickly do you respond?",
+        "Response-time commitments depend on the chosen engagement or care plan. Standard enquiry reply times "
+        "will be confirmed in writing when we schedule your request.",
+    ),
+    (
+        "Do you offer support in German as well as English?",
+        "English is the primary working language; basic German communication is available for initial coordination "
+        "(German service summaries are currently in draft).",
+    ),
+]
 
 
 @app.route("/robots.txt")
@@ -26,7 +87,8 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for entry in get_sitemap_entries():
+    all_entries = get_sitemap_entries(extra_entries=get_project_sitemap_entries(SITE_URL))
+    for entry in all_entries:
         url_el = SubElement(urlset, "url")
         SubElement(url_el, "loc").text = entry["loc"]
         if entry.get("lastmod"):
@@ -52,18 +114,50 @@ def about():
 
 @app.route('/projects')
 def projects():
-    projects = Project.query.all()
-    return render_template('projects.html', title='Projects', projects=projects)
+    return render_template(
+        'projects.html',
+        title='Projects',
+        custom_projects=CUSTOM_PROJECTS,
+        detail_projects=DETAIL_PROJECTS,
+    )
+
+
+@app.route('/projects/<slug>')
+def project_detail(slug: str):
+    project = get_project_by_slug(slug)
+    if not project:
+        abort(404)
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": project["title"],
+            "description": project["summary"],
+            "path": f"/projects/{project['slug']}",
+        },
+        fallback_path=f"/projects/{project['slug']}",
+    )
+    return render_template("projects/project_detail.html", project=project, page_seo=page_seo)
 
 @app.route('/portfolio')
 def portfolio():
     projects = Project.query.all()
     return render_template('portfolio.html', title='Portfolio', projects=projects)
 
-@app.route("/contact",  methods=["GET", "POST"])
+@app.route("/contact", methods=["GET", "POST"])
 def contact():
     form = ContactForm()
+    if request.method == "POST":
+        client_ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+                     or request.remote_addr or "unknown")
+        if _is_rate_limited(client_ip):
+            flash("Too many submissions in a short period. Please try again later or email directly.", "error")
+            return render_template("contact.html", title='Contact', form=form, RECAPTCHA_SITE_KEY=RECAPTCHA_SITE_KEY), 429
+
     if form.validate_on_submit():
+        # Silent honeypot check for automated spam bots
+        if form.website.data and form.website.data.strip():
+            return redirect(url_for("message_sent"))
+
         try:
             subject_category = dict(form.subject_choice.choices).get(form.subject_choice.data, "")
             subject_text = form.subject.data.strip() or subject_category or "General Enquiry"
@@ -76,21 +170,37 @@ def contact():
                 reply_to=form.email.data
             )
             mail.send(msg)
+
+            # Optional sender confirmation (disabled by default until owner approves SES test/template)
+            if app.config.get("SEND_CONTACT_CONFIRMATION"):
+                confirm_msg = Message(
+                    subject=f"We received your message: {subject_text}",
+                    sender=os.getenv('MIO_MAIL_DEFAULT_SENDER', 'info@mioemi.com'),
+                    recipients=[form.email.data],
+                    body=(
+                        f"Hello {form.name.data},\n\n"
+                        "Thank you for contacting Isiaka Mosudi (mioemi.com). "
+                        "Your message has been received and I will reply as soon as possible.\n\n"
+                        "Best regards,\nIsiaka Mosudi (Mio)\nhttps://mioemi.com"
+                    ),
+                )
+                mail.send(confirm_msg)
+
             flash("Thank you! Your message has been sent successfully.", "success")
-            #return redirect(url_for("contact"))
-            return redirect(url_for("index"))  # ✅ Go back home
+            return redirect(url_for("message_sent"))
         except Exception as e:
             print(f"Error sending email: {e}")
-            flash("Sorry, there was an error sending your message. Please try again.", "error")
+            flash("Sorry, there was an error sending your message. Please try again or email directly.", "error")
 
-    return render_template("contact.html",title='Contact', form=form, RECAPTCHA_SITE_KEY=RECAPTCHA_SITE_KEY)
+    return render_template("contact.html", title='Contact', form=form, RECAPTCHA_SITE_KEY=RECAPTCHA_SITE_KEY)
 
 @app.route('/services')
 def services():
     return render_template(
         'services.html',
         title='IT Stability Services',
-        extra_jsonld=[professional_service_jsonld()],
+        faqs=SERVICES_FAQ,
+        extra_jsonld=[professional_service_jsonld(), faq_jsonld(SERVICES_FAQ)],
     )
 
 
@@ -103,6 +213,10 @@ def infra_monitoring():
     return render_template("projects/icinga2.html", title="Icinga2 Monitoring System")
 
 @app.route("/kvm_virtualisation")
+def kvm_gluster_legacy():
+    return redirect(url_for("kvm_gluster_infra"), code=301)
+
+@app.route("/kvm-virtualisation")
 def kvm_gluster_infra():
     return render_template("projects/kvm_virtualisation.html", title="KVM & GlusterFS Virtualisation")
 

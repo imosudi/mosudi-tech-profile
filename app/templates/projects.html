@@ -1,157 +1,64 @@
-
-
 {% extends "base.html" %}
+
 {% block content %}
 <section class="py-5" data-aos="fade-up">
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-down" data-aos-delay="100">
-      <h2 class="fw-bold">Major Projects</h2>
-      <p class="text-muted">
-        Selected works demonstrating applied research, system design, and practical software engineering.
+      <h1 class="h2 fw-bold">Major Projects &amp; Technical Work</h1>
+      <p class="text-muted mx-auto" style="max-width: 720px;">
+        Selected infrastructure deployments, applied research, software prototypes, and technical media.
+        Every project below has its own dedicated page.
       </p>
     </div>
 
-    <div class="row g-4">
-      {% for project in [
-        {
-          "title": "Enterprise Network Infrastructure",
-          "desc": "A comprehensive configuration and documentation of a multi-VLAN enterprise network architecture integrating routing, NAT, and security controls for a mid-sized organisation.",
-          "url": url_for('network_infra'),
-          "features": [
-            "Enterprise-class VLAN and IP schema with NAT/PAT routing",
-            "Mermaid-based topology visualisation and structured Markdown documentation",
-            "SSH, SNMP, and NTP configuration for secure management and monitoring"
-          ],
-          "icons": ["diagram-3", "shield-lock", "hdd-network"]
-        },
-        {
-          "title": "Own Virtualisation Infrastructure",
-          "desc": "Implementation of a self-managed KVM-based virtualisation environment spanning MTN Nigeria Data Centre and a remote UK colocation facility, achieving high availability through GlusterFS block replication.",
-          "url": url_for('kvm_gluster_infra'),
-          "features": [
-            "Dual-site virtualisation with KVM and libvirt on Ubuntu Server",
-            "GlusterFS replicated storage for high availability and fault tolerance",
-            "Vyatta Router OS and pfSense integration for routing, VPN, and firewalling"
-          ],
-          "icons": ["hdd-network", "router", "shield-lock"]
-        },
-        {
-          "title": "Infrastructure Monitoring & Alerting System",
-          "desc": "A scalable network and server monitoring solution built on Icinga2, providing distributed monitoring, flexible alerting, and comprehensive infrastructure visibility.",
-          "url": url_for('infra_monitoring'),
-          "features": [
-            "Icinga2 core with distributed monitoring and high-availability setup",
-            "Multi-channel alerting (email, Slack, PagerDuty) with escalation rules",
-            "Docker-based deployment with agent auto-discovery and role-based dashboards",
-            "Icinga Web 2 interface with custom dashboards and performance data visualisation"
-          ],
-          "icons": ["bar-chart", "bell", "docker", "server"]
-        },
-        {
-          "title": "IoT-Based Adaptive Sensor Network",
-          "desc": "A smart agricultural monitoring framework designed for West African farm settlements. The system uses adaptive sensing algorithms to optimise sensor sleep cycles based on environmental conditions — balancing power efficiency and data reliability.",
-          "features": [
-            "Embedded Java simulation with dynamic sensor scheduling",
-            "Wireless data collection and MQTT integration",
-            "Performance analytics via adaptive interval logging"
-          ],
-          "icons": ["cpu", "wifi", "graph-up"]
-        },
-        {
-          "title": "Point-to-Point Wireless Link Deployment",
-          "desc": "Design and implementation of a high-performance point-to-point wireless bridge interconnecting two geographically separated sites, ensuring secure and low-latency communication for enterprise services.",
-          "url": url_for('point_to_point'),
-          "features": [
-            "Wireless bridge deployment using Ubiquiti AirFiber and MikroTik RouterOS",
-            "Achieved sub-3ms latency with AES encryption over a 5GHz licensed band",
-            "Integrated dynamic routing (OSPF) and link failover mechanisms",
-            "Comprehensive link budget analysis and alignment calibration"
-          ],
-          "icons": ["wifi", "router", "arrow-left-right"]
-        },
-
-        {
-          "title": "Moving Window QR Attendance System",
-          "desc": "A cost-effective lecture attendance tracking solution leveraging dynamically changing QR codes. The system ensures authenticity and prevents proxy attendance without relying on GPS or Wi-Fi proximity.",
-          "features": [
-            "Encrypted payload validation via adaptive time windows",
-            "Server-side API for QR generation and verification",
-            "Client-side rendering with offline handling (pending)"
-          ],
-          "icons": ["shield-lock", "cloud-arrow-up", "phone"]
-        },
-        {
-          "title": "CarStand - Smart Vehicle Marketplace",
-          "desc": "A mobile-first car marketplace for buyers, sellers, and swappers in Nigeria, integrating secure messaging, media listings, and premium monetisation.",
-          "features": [
-            "Secure chat with voice/video calls",
-            "Boosted listings and analytics dashboard",
-            "Developed using Flutter and Firebase"
-          ],
-          "icons": ["chat-dots", "broadcast-pin", "android2"]
-        },
-        {
-          "title": "Creovue Analytics Tool (Prototype)",
-          "desc": "A Flask-based prototype that assists content creators in tracking engagement, video metrics, and optimisation opportunities for YouTube channels.",
-          "features": [
-            "Real-time performance dashboard",
-            "AI-powered content insights",
-            "Modular API-first architecture"
-          ],
-          "icons": ["graph-up-arrow", "pie-chart", "file-earmark-code"]
-        },
-        {
-          "title": "SentinelPi - Intelligent Infrastructure Surveillance",
-          "desc": "An IoT-driven cyber-physical framework for detecting infrastructure vandalism and theft using distributed edge sensors and machine learning.",
-          "features": [
-            "Edge-based anomaly detection with fog computing",
-            "Hierarchical L0-L4 node simulation",
-            "Secure cloud sync and adaptive node metrics"
-          ],
-          "icons": ["camera-video", "diagram-3", "cloud-check"]
-        },
-        {
-          "title": "GEO-MEC - Geographic Context-Aware Mobility Management",
-          "desc": "A research-driven edge computing framework that integrates predictive mobility analytics and geospatial intelligence for next-generation 6G edge orchestration.",
-          "features": [
-            "Predictive mobility using geographic context",
-            "Edge orchestration for low-latency handovers",
-            "Built upon MEC and CPS integration"
-          ],
-          "icons": ["globe", "router", "lightning"]
-        },
-        {
-          "title": "IoTLibre - Open IoT Management Platform",
-          "desc": "A modular open-source IoT orchestration platform for device, data, and rule-based automation management, supporting BLE, MQTT, and REST APIs.",
-          "features": [
-            "Unified device provisioning and monitoring",
-            "Extensible module interface with Flask microservices",
-            "Token-based security and data flow control"
-          ],
-          "icons": ["hdd-network", "code-square", "lock"]
-        },
-        {
-          "title": "Dynamic Fog Network Simulation",
-          "desc": "A Python-based simulation of multi-layer fog networks for agricultural IoT environments, tracking adaptive node health, PLR, CPU, and RTT over time.",
-          "features": [
-            "Node-level KPI tracking and anomaly detection",
-            "Matplotlib visualisation with persistent polling",
-            "Exportable JSON and CSV logs per simulation run"
-          ],
-          "icons": ["activity", "bar-chart-line", "filetype-csv"]
-        }
-      ] %}
-      <div class="col-md-6" data-aos="zoom-in" data-aos-delay="{{ loop.index * 100 }}">
-        <div class="card h-100 shadow-sm border-0" data-tilt data-tilt-max="8" data-tilt-speed="400">
-          <div class="card-body">
-            <h4 class="card-title fw-semibold">{{ project.title }}</h4>
-            <p class="card-text text-muted">{{ project.desc }}</p>
-            <ul class="list-unstyled small mb-3">
+    <!-- Detailed Architecture Case Studies -->
+    <h2 class="h4 fw-semibold mb-3">Architecture Case Studies</h2>
+    <div class="row g-4 mb-5">
+      {% for project in custom_projects %}
+      <div class="col-md-6" id="{{ project.slug }}" data-aos="zoom-in" data-aos-delay="{{ loop.index * 60 }}">
+        <div class="card h-100 shadow-sm border-0" data-tilt data-tilt-max="6" data-tilt-speed="400">
+          <div class="card-body d-flex flex-column p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge bg-primary">{{ project.category }}</span>
+              <span class="small text-muted">{{ project.status }}</span>
+            </div>
+            <h3 class="h4 card-title fw-semibold">{{ project.title }}</h3>
+            <p class="card-text text-muted">{{ project.summary }}</p>
+            <ul class="list-unstyled small mb-3 flex-grow-1">
               {% for f, i in project.features|zip(project.icons) %}
-              <li><i class="bi bi-{{ i }} me-2 text-primary"></i>{{ f }}</li>
+              <li class="mb-1"><i class="bi bi-{{ i }} me-2 text-primary" aria-hidden="true"></i>{{ f }}</li>
               {% endfor %}
             </ul>
-            <a href='{{project.url}}' class="btn btn-outline-primary btn-sm" aria-label="View details of {{ project.title }}">
+            <a href="{{ url_for(project.url_endpoint) }}" class="btn btn-outline-primary btn-sm align-self-start"
+               aria-label="View details of {{ project.title }}">
+              View Details
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Additional Projects, Research & Media -->
+    <h2 class="h4 fw-semibold mb-3">Research, Prototypes &amp; Current Proof</h2>
+    <div class="row g-4">
+      {% for project in detail_projects %}
+      <div class="col-md-6" id="{{ project.slug }}" data-aos="zoom-in" data-aos-delay="{{ loop.index * 40 }}">
+        <div class="card h-100 shadow-sm border-0" data-tilt data-tilt-max="6" data-tilt-speed="400">
+          <div class="card-body d-flex flex-column p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge bg-secondary">{{ project.category }}</span>
+              <span class="small text-muted">{{ project.status }}</span>
+            </div>
+            <h3 class="h4 card-title fw-semibold">{{ project.title }}</h3>
+            <p class="card-text text-muted">{{ project.summary }}</p>
+            <ul class="list-unstyled small mb-3 flex-grow-1">
+              {% for f, i in project.features|zip(project.icons) %}
+              <li class="mb-1"><i class="bi bi-{{ i }} me-2 text-primary" aria-hidden="true"></i>{{ f }}</li>
+              {% endfor %}
+            </ul>
+            <a href="{{ url_for('project_detail', slug=project.slug) }}" class="btn btn-outline-primary btn-sm align-self-start"
+               aria-label="View details of {{ project.title }}">
               View Details
             </a>
           </div>
@@ -161,19 +68,4 @@
     </div>
   </div>
 </section>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    // Trigger Toastify popup when this page loads (optional demo)
-    Toastify({
-      text: "Projects loaded successfully!",
-      duration: 3000,
-      close: true,
-      gravity: "top",
-      position: "right",
-      backgroundColor: "#0d6efd",
-      stopOnFocus: true
-    }).showToast();
-  });
-</script>
 {% endblock %}

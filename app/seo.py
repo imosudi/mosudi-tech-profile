@@ -138,7 +138,7 @@ PAGE_META: dict[str, dict] = {
             "Self-managed two-site KVM virtualisation on Ubuntu Server with GlusterFS replication, "
             "pfSense VPN, Vyatta routing, and centralised Icinga2 monitoring."
         ),
-        "path": "/kvm_virtualisation",
+        "path": "/kvm-virtualisation",
         "priority": "0.7",
         "changefreq": "yearly",
         "lastmod": DEFAULT_LASTMOD,
@@ -364,6 +364,24 @@ def professional_service_jsonld() -> dict:
                 },
             ],
         },
+    }
+
+
+def faq_jsonld(items: list[tuple[str, str]]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": a,
+                },
+            }
+            for q, a in items
+        ],
     }
 
 

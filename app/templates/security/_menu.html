@@ -1,0 +1,24 @@
+{% if security.registerable or security.recoverable or security.confirmable or security.changeable %}
+<hr class="my-4">
+<nav aria-label="Account options" class="d-flex flex-wrap justify-content-center gap-3 small">
+  {% if _fs_is_user_authenticated(current_user) %}
+    {% if security.changeable %}
+      <a href="{{ url_for_security('change_password') }}" class="text-decoration-none">Change Password</a>
+    {% endif %}
+    <a href="{{ url_for_security('logout') }}" class="text-decoration-none text-danger">Sign out</a>
+  {% else %}
+    {% if not skip_login_menu %}
+      <a href="{{ url_for_security('login') }}{% if 'next' in request.args %}?next={{ request.args.next|urlencode }}{% endif %}" class="text-decoration-none">Login</a>
+    {% endif %}
+    {% if security.registerable %}
+      <a href="{{ url_for_security('register') }}{% if 'next' in request.args %}?next={{ request.args.next|urlencode }}{% endif %}" class="text-decoration-none">Register</a>
+    {% endif %}
+    {% if security.recoverable %}
+      <a href="{{ url_for_security('forgot_password') }}" class="text-decoration-none">Forgot password?</a>
+    {% endif %}
+    {% if security.confirmable %}
+      <a href="{{ url_for_security('send_confirmation') }}" class="text-decoration-none">Resend confirmation</a>
+    {% endif %}
+  {% endif %}
+</nav>
+{% endif %}

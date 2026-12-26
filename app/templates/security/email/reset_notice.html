@@ -1,0 +1,11 @@
+{% extends "security/email/email_base.html" %}
+{% block email_title %}Your password has been reset | mioemi.com{% endblock %}
+{% block email_body %}
+  <h2 style="margin:0 0 12px; font-size:20px; color:#0f172a;">Password reset complete</h2>
+  <p style="margin:0 0 16px;">
+    Your password on <strong>mioemi.com</strong> has been successfully reset.
+  </p>
+  <p style="margin:0; font-size:13px; color:#64748b;">
+    If you did not make this change, please contact <a href="mailto:info@mioemi.com" style="color:#3730a3;">info@mioemi.com</a> immediately.
+  </p>
+{% endblock %}

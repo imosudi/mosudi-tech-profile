@@ -1,0 +1,4 @@
+Your password on mioemi.com has been changed.
+
+{% if security.recoverable %}If you did not make this change, reset it here:
+{{ url_for_security('forgot_password', _external=True) }}{% endif %}

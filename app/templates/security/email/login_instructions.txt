@@ -1,0 +1,2 @@
+Click the link below to sign in to mioemi.com:
+{{ login_link }}

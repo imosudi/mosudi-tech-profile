@@ -1,0 +1,13 @@
+{% extends "security/email/email_base.html" %}
+{% block email_title %}Your password has been changed | mioemi.com{% endblock %}
+{% block email_body %}
+  <h2 style="margin:0 0 12px; font-size:20px; color:#0f172a;">Password updated</h2>
+  <p style="margin:0 0 16px;">
+    Your password on <strong>mioemi.com</strong> has been changed.
+  </p>
+  {% if security.recoverable %}
+  <p style="margin:0 0 16px;">
+    If you did not make this change, you can <a href="{{ url_for_security('forgot_password', _external=True) }}" style="color:#3730a3;">reset your password here</a>.
+  </p>
+  {% endif %}
+{% endblock %}

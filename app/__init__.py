@@ -126,10 +126,13 @@ with app.app_context():
             env_admin = user_datastore.create_user(
                 email=admin_identity,
                 password=hash_password(admin_password),
+                confirmed_at=datetime.now(timezone.utc),
             )
         else:
             env_admin.password = hash_password(admin_password)
             env_admin.active = True
+            if not env_admin.confirmed_at:
+                env_admin.confirmed_at = datetime.now(timezone.utc)
         user_datastore.add_role_to_user(env_admin, admin_role)
 
     if os.getenv("SEED_DEMO_ADMIN", "False").lower() == "true":
@@ -138,7 +141,10 @@ with app.app_context():
             demo_user = user_datastore.create_user(
                 email="admin@example.com",
                 password=hash_password(os.getenv("DEMO_ADMIN_PASSWORD", "password123")),
+                confirmed_at=datetime.now(timezone.utc),
             )
+        elif not demo_user.confirmed_at:
+            demo_user.confirmed_at = datetime.now(timezone.utc)
         user_datastore.add_role_to_user(demo_user, admin_role)
     db.session.commit()
     _seed_initial_podcast_episodes()
@@ -157,9 +163,15 @@ def create_admin_command(email: str, password: str) -> None:
     if user:
         user.password = hash_password(password)
         user.active = True
+        if not user.confirmed_at:
+            user.confirmed_at = datetime.now(timezone.utc)
         click.echo(f"Updated password and ensured admin role for {email}.")
     else:
-        user = user_datastore.create_user(email=email, password=hash_password(password))
+        user = user_datastore.create_user(
+            email=email,
+            password=hash_password(password),
+            confirmed_at=datetime.now(timezone.utc),
+        )
         click.echo(f"Created admin user {email}.")
     user_datastore.add_role_to_user(user, admin_role)
     db.session.commit()

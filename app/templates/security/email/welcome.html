@@ -1,0 +1,18 @@
+{% extends "security/email/email_base.html" %}
+{% block email_title %}Welcome to mioemi.com{% endblock %}
+{% block email_body %}
+  <h2 style="margin:0 0 12px; font-size:20px; color:#0f172a;">Welcome, {{ user.email }}</h2>
+  <p style="margin:0 0 16px;">
+    Your account on <strong>mioemi.com</strong> has been created.
+  </p>
+  {% if security.confirmable and confirmation_link %}
+  <p style="margin:0 0 20px;">
+    Please confirm your email address to activate your account:
+  </p>
+  <p style="margin:0 0 24px; text-align:center;">
+    <a href="{{ confirmation_link }}" style="display:inline-block; background-color:#0d6efd; color:#ffffff; text-decoration:none; font-weight:600; padding:12px 24px; border-radius:8px;">
+      Confirm Account
+    </a>
+  </p>
+  {% endif %}
+{% endblock %}

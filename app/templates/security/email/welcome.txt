@@ -1,0 +1,7 @@
+Welcome {{ user.email }}!
+
+Your account on mioemi.com has been created.
+{% if security.confirmable and confirmation_link %}
+Please confirm your email address using the link below:
+{{ confirmation_link }}
+{% endif %}

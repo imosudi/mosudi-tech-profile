@@ -58,6 +58,13 @@
           <a class="nav-link" href="{{ url_for('index') }}">View Site</a>
         </li>
 
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'security.change_password' %}active{% endif %}"
+             href="{{ url_for_security('change_password') }}">
+            Password
+          </a>
+        </li>
+
         <li class="nav-item ms-lg-2">
           <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('security.logout') }}">
             <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out

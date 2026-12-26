@@ -26,9 +26,17 @@ class Config:
     # Flask-Security-Too configuration
     SECURITY_PASSWORD_SALT  = os.getenv("MIO_SECURITY_PASSWORD_SALT", "default-salt")
     SECURITY_REGISTERABLE   = os.getenv("MIO_SECURITY_REGISTERABLE", "False") == "True"
+    SECURITY_CONFIRMABLE    = os.getenv("MIO_SECURITY_CONFIRMABLE", "True") == "True"
+    SECURITY_RECOVERABLE    = os.getenv("MIO_SECURITY_RECOVERABLE", "True") == "True"
+    SECURITY_CHANGEABLE     = os.getenv("MIO_SECURITY_CHANGEABLE", "True") == "True"
     SECURITY_SEND_REGISTER_EMAIL = os.getenv("SECURITY_SEND_REGISTER_EMAIL", "False") == "True"
+    SECURITY_EMAIL_SENDER   = os.getenv("MIO_MAIL_DEFAULT_SENDER", "info@mioemi.com")
     SECURITY_POST_LOGIN_VIEW = "/admin/podcast"
     SECURITY_POST_LOGOUT_VIEW = "/"
+    SECURITY_POST_REGISTER_VIEW = "/login"
+    SECURITY_POST_CONFIRM_VIEW = "/login"
+    SECURITY_POST_RESET_VIEW = "/login"
+    SECURITY_POST_CHANGE_VIEW = "/admin/podcast"
     SECURITY_USER_IDENTITY_ATTRIBUTES = [
         {"email": {"mapper": lambda v: v.strip().lower(), "case_insensitive": True}}
     ]

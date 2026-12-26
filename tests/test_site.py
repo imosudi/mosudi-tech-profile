@@ -194,6 +194,7 @@ def test_podcast_admin_requires_auth(client):
 
 
 def test_podcast_admin_crud_flow(client):
+    from datetime import datetime, timezone
     from flask_security import hash_password
     from app import db, user_datastore
     from app.models import PodcastEpisode
@@ -206,6 +207,7 @@ def test_podcast_admin_crud_flow(client):
             admin_user = user_datastore.create_user(
                 email="pytest-admin@example.com",
                 password=hash_password("TestPass123!"),
+                confirmed_at=datetime.now(timezone.utc),
             )
         user_datastore.add_role_to_user(admin_user, admin_role)
         db.session.commit()
@@ -312,3 +314,37 @@ def test_external_video_url_and_rss_parser(client):
             if row:
                 db.session.delete(row)
                 db.session.commit()
+
+
+def test_security_auth_pages_and_email_templates(client):
+    from flask import render_template
+
+    for path, heading in [
+        ("/login", "Sign In"),
+        ("/reset", "Reset Password"),
+        ("/confirm", "Confirm Your Account"),
+    ]:
+        resp = client.get(path)
+        assert resp.status_code == 200, (path, resp.status_code)
+        html = resp.data.decode()
+        assert heading in html
+        assert "noindex, nofollow" in html
+        assert "card border-0 shadow-sm" in html
+        assert "—" not in html and "&mdash;" not in html
+
+    # /change requires authentication
+    assert client.get("/change", follow_redirects=False).status_code in (302, 401)
+
+    # Render themed security email templates directly
+    with app.test_request_context("/"):
+        dummy_user = type("U", (), {"email": "reader@example.com"})()
+        for tpl, ctx in [
+            ("security/email/confirmation_instructions.html", {"confirmation_link": "https://mioemi.com/confirm/tok"}),
+            ("security/email/reset_instructions.html", {"reset_link": "https://mioemi.com/reset/tok"}),
+            ("security/email/reset_notice.html", {}),
+            ("security/email/change_notice.html", {}),
+            ("security/email/welcome.html", {"user": dummy_user, "confirmation_link": "https://mioemi.com/confirm/tok"}),
+            ("security/email/login_instructions.html", {"login_link": "https://mioemi.com/login/tok"}),
+        ]:
+            rendered = render_template(tpl, **ctx)
+            assert "Isiaka Mosudi" in rendered and "mioemi.com" in rendered, tpl

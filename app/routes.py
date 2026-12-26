@@ -320,6 +320,11 @@ def gallery():
         ("IMG_20260706_201240_203.jpg", 1050, 1400),
     ]
 
+    personal_images = [
+        ("vienna_winter_portrait.jpg", 1050, 1400),
+        ("full_length_winter_portrait.png", 1050, 1400),
+    ]
+
     return render_template(
         "gallery.html",
         title="Gallery",
@@ -327,6 +332,7 @@ def gallery():
         training_images=training_images,
         network_images=network_images,
         data_centre_images=data_centre_images,
+        personal_images=personal_images,
     )
 
 

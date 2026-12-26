@@ -306,12 +306,27 @@ def gallery():
         ("IMG_20250320_120138_924.jpg", 1728, 3072),
     ]
 
+    data_centre_images = [
+        ("IMG_20260703_133205_441.jpg", 1400, 1050),
+        ("IMG_20260703_133340_569.jpg", 1400, 1050),
+        ("IMG_20260703_161534_302.jpg", 1400, 1050),
+        ("IMG_20260703_161615_091.jpg", 1400, 1050),
+        ("IMG_20260703_161621_793.jpg", 1400, 1050),
+        ("IMG_20260703_161653_022.jpg", 1400, 1050),
+        ("IMG_20260703_161701_158.jpg", 1400, 1050),
+        ("IMG_20260703_161705_511.jpg", 1400, 1050),
+        ("IMG_20260706_191808_680.jpg", 1050, 1400),
+        ("IMG_20260706_191833_953.jpg", 1050, 1400),
+        ("IMG_20260706_201240_203.jpg", 1050, 1400),
+    ]
+
     return render_template(
         "gallery.html",
         title="Gallery",
         api_project_images=api_project_images,
         training_images=training_images,
-        network_images=network_images
+        network_images=network_images,
+        data_centre_images=data_centre_images,
     )
 
 

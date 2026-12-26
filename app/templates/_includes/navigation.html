@@ -31,6 +31,39 @@
     <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
       <ul class="navbar-nav align-items-lg-center gap-lg-3">
 
+        {% if current_user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'admin_podcast_list' %}active{% endif %}"
+             {% if request.endpoint == 'admin_podcast_list' %}aria-current="page"{% endif %}
+             href="{{ url_for('admin_podcast_list') }}">
+            <i class="bi bi-mic me-1" aria-hidden="true"></i>Podcast Admin
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'admin_podcast_new' %}active{% endif %}"
+             {% if request.endpoint == 'admin_podcast_new' %}aria-current="page"{% endif %}
+             href="{{ url_for('admin_podcast_new') }}">
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Episode
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('project_detail', slug='inside-digital-systems') }}">
+            <i class="bi bi-play-btn me-1" aria-hidden="true"></i>Public Podcast
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('index') }}">View Site</a>
+        </li>
+
+        <li class="nav-item ms-lg-2">
+          <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('security.logout') }}">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
+          </a>
+        </li>
+        {% else %}
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
              {% if request.endpoint == 'index' %}aria-current="page"{% endif %}
@@ -82,21 +115,7 @@
             </span>
           </a>
         </li>
-
-        {% if current_user.is_authenticated %}
-        <li class="nav-item ms-lg-2">
-          <a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin_podcast') %}active{% endif %}"
-             href="{{ url_for('admin_podcast_list') }}">
-            <i class="bi bi-mic me-1" aria-hidden="true"></i>Podcast Admin
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('security.logout') }}">
-            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
-          </a>
-        </li>
         {% endif %}
-        
 
       </ul>
     </div>

@@ -8,14 +8,18 @@
     <div class="row align-items-center">
 
       <div class="col-md-5 mb-4 mb-md-0" data-aos="fade-right" data-aos-delay="100">
-        <img src="{{ url_for('static', filename='images/personal_smiles.jpg') }}"
-             alt="Portrait of Isiaka Mosudi (Mio), IoT, Edge and IT Infrastructure Engineer in Vienna"
-             width="1703"
-             height="1783"
-             class="img-fluid rounded-4 shadow-sm"
-             data-tilt
-             data-tilt-max="10"
-             data-tilt-speed="400" />
+        <picture>
+          <source srcset="{{ asset_url('images/personal_smiles.webp') }}" type="image/webp">
+          <img src="{{ asset_url('images/personal_smiles.jpg') }}"
+               alt="Portrait of Isiaka Mosudi (Mio), IoT, Edge and IT Infrastructure Engineer in Vienna"
+               width="1703"
+               height="1783"
+               decoding="async"
+               class="img-fluid rounded-4 shadow-sm"
+               data-tilt
+               data-tilt-max="10"
+               data-tilt-speed="400" />
+        </picture>
         <p class="mt-3 mb-2">
           <!-- TODO: Owner to confirm official MSc programme title at FH Technikum Wien -->
           <strong>

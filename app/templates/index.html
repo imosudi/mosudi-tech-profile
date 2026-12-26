@@ -244,13 +244,16 @@
 <section class="py-5">
   <div class="container card border-0 shadow-sm p-3 p-md-4">
     <h2 class="text-center mb-4 fw-semibold">Scalable IT Infrastructure &amp; Systems</h2>
-    <img src="{{ url_for('static', filename='images/infographic.png') }}"
-         class="img-fluid rounded-3 shadow-sm"
-         width="2634"
-         height="1235"
-         loading="lazy"
-         decoding="async"
-         alt="Infographic illustrating Isiaka Mosudi's experience across scalable IT infrastructure, networking, and Linux systems">
+    <picture>
+      <source srcset="{{ asset_url('images/infographic.webp') }}" type="image/webp">
+      <img src="{{ asset_url('images/infographic.png') }}"
+           class="img-fluid rounded-3 shadow-sm"
+           width="2634"
+           height="1235"
+           loading="lazy"
+           decoding="async"
+           alt="Infographic illustrating Isiaka Mosudi's experience across scalable IT infrastructure, networking, and Linux systems">
+    </picture>
     <div class="card-body">
       <p class="lead mb-0">
         Linux-certified IT Infrastructure Specialist (<strong>LPIC-1</strong>, <strong>CompTIA Linux+</strong>) with over a decade of experience managing high-availability enterprise environments.

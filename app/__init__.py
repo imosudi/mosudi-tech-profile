@@ -6,6 +6,7 @@ from flask_security import Security, SQLAlchemyUserDatastore, hash_password
 from flask_mail import Mail
 from flask_moment import Moment
 from .extensions import db
+from .forms import AdminLoginForm
 from .models import PodcastEpisode, Role, User
 from .config import Config
 from .projects_data import get_project_by_slug
@@ -24,7 +25,7 @@ mail = Mail(app)
 moment = Moment(app)
 # Flask-Security setup
 user_datastore = SQLAlchemyUserDatastore(db, User, Role)
-security = Security(app, user_datastore)
+security = Security(app, user_datastore, login_form=AdminLoginForm)
 
 
 def asset_url(filename: str) -> str:
@@ -116,6 +117,20 @@ with app.app_context():
         name="admin",
         description="Administrator with access to podcast management",
     )
+    admin_identity = (os.getenv("MIO_ADMIN_EMAIL") or os.getenv("username") or "").strip()
+    admin_password = os.getenv("MIO_ADMIN_PASSWORD") or os.getenv("password") or ""
+    if admin_identity and admin_password:
+        env_admin = user_datastore.find_user(email=admin_identity)
+        if not env_admin:
+            env_admin = user_datastore.create_user(
+                email=admin_identity,
+                password=hash_password(admin_password),
+            )
+        else:
+            env_admin.password = hash_password(admin_password)
+            env_admin.active = True
+        user_datastore.add_role_to_user(env_admin, admin_role)
+
     if os.getenv("SEED_DEMO_ADMIN", "False").lower() == "true":
         demo_user = user_datastore.find_user(email="admin@example.com")
         if not demo_user:

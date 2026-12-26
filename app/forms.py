@@ -1,3 +1,4 @@
+from flask_security.forms import LoginForm
 from flask_wtf import FlaskForm, RecaptchaField
 from flask_wtf.file import FileAllowed, FileField
 from wtforms import BooleanField, IntegerField, SelectField, StringField, SubmitField, TextAreaField
@@ -86,3 +87,8 @@ class PodcastEpisodeForm(FlaskForm):
 class AdminActionForm(FlaskForm):
     """CSRF-protected empty form for admin toggle/delete POST actions."""
     pass
+
+
+class AdminLoginForm(LoginForm):
+    """Allow logging in with either a username (e.g. from .env) or an email address."""
+    email = StringField("Username or Email", validators=[DataRequired(), Length(max=255)])

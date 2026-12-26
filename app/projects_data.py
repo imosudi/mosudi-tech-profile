@@ -135,30 +135,28 @@ DETAIL_PROJECTS: list[dict] = [
         "status": "Active",
         "role": "Creator, Host & Educator",
         "summary": (
-            "Internet infrastructure, networking, AI and distributed systems explained from first "
-            "principles. Inside Digital Systems breaks down how real-world digital and physical "
-            "systems behave, in plain, accessible British English with concrete analogies for "
-            "students, technicians, SME owners, and curious non-specialists."
+            "A weekly podcast and video series unpacking how networks, cloud platforms, "
+            "AI, and connected edge devices actually work under the hood. Built for engineers, "
+            "founders, and learners who want clear mental models without the buzzwords."
         ),
         "problem": (
-            "Infrastructure, networking, and edge-computing concepts are often buried in jargon "
-            "or abstract theory, making it hard to connect underlying mechanisms to real-world consequences."
+            "Most explanations of networking, distributed systems, and edge computing either "
+            "hide behind dense jargon or skip how real-world constraints shape system behaviour."
         ),
         "outcome": (
-            "Active public RSS podcast feed publishing weekly 6–8 minute episodes on Wednesday "
-            "evenings (Vienna time), alongside horizontal webcast videos, concise vertical shorts, "
-            "and educational systems-thinking videos."
+            "Public podcast feed publishing weekly episodes alongside webcast videos and "
+            "short explainers that connect underlying architecture to practical trade-offs."
         ),
         "stack": [
             "Public RSS Podcast Feed",
-            "First-Principles Systems Education",
+            "Systems & Network Architecture",
             "Webcast Videos (1280×720)",
             "Short-Form Video (9:16)",
         ],
         "features": [
-            "Weekly 6–8 minute podcast episodes covering networking, IoT/edge, AI mechanics, and distributed systems",
-            "Plain-language explanations with concrete analogies (e.g. MQTT broker as post office)",
-            "Companion webcast videos and systems-thinking explainers reusing real-world examples",
+            "Weekly episodes covering networking protocols, edge AI, and distributed systems",
+            "Everyday examples linking architecture choices to latency, power, and reliability",
+            "Companion webcast videos and systems-thinking breakdowns",
         ],
         "icons": ["broadcast", "mic", "rss"],
         "episodes": [

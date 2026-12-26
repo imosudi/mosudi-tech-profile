@@ -1,30 +1,32 @@
 <!-- Footer -->
     <footer class="text-center">
         <div class="container">
-            <!-- Social Links -->
+            <!-- Social & Legal Links -->
             <div class="footer-links">
-                <a href="https://github.com/imosudi" target="_blank">GitHub</a>
-                <a href="https://www.linkedin.com/in/isiaka-mosudi/" target="_blank">LinkedIn</a>
+                <a href="https://github.com/imosudi" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/isiaka-mosudi/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 <a href="mailto:imosudi@outlook.com">Email</a>
+                <a href="{{ url_for('impressum') }}">Impressum</a>
+                <a href="{{ url_for('privacy') }}">Privacy Policy</a>
             </div>
 
             <!-- Tech Stack -->
             <div class="footer-tech">
-                Built with 
-                <a href="https://flask.palletsprojects.com/" target="_blank">Flask</a>, 
-                <a href="https://www.python.org/" target="_blank">Python</a>, and 
-                <a href="https://getbootstrap.com/" target="_blank">Bootstrap </a>
-                <span class="separator"></span>
+                Built with
+                <a href="https://flask.palletsprojects.com/" target="_blank" rel="noopener noreferrer">Flask</a>,
+                <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a>, and
+                <a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer">Bootstrap</a>
+                <span class="separator" aria-hidden="true">·</span>
                 Contact messages powered by
-                <a href="https://docs.aws.amazon.com/ses/latest/dg/Welcome.html" target="_blank">AWS SES</a>
-                <span class="separator"></span>
+                <a href="https://docs.aws.amazon.com/ses/latest/dg/Welcome.html" target="_blank" rel="noopener noreferrer">AWS SES</a>
+                <span class="separator" aria-hidden="true">·</span>
                 View source on
-                <a href="https://github.com/imosudi/mosudi-tech-profile" target="_blank">GitHub</a>
+                <a href="https://github.com/imosudi/mosudi-tech-profile" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
 
             <!-- Copyright -->
             <div class="footer-copyright">
-                &copy; {{ moment().format('YYYY') }} Isiaka Olukayode Mosudi. All Rights Reserved.
+                &copy; {{ current_year }} Isiaka Olukayode Mosudi (Mio) · Vienna, Austria. All Rights Reserved.
             </div>
         </div>
     </footer>

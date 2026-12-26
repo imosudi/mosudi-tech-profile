@@ -1,18 +1,60 @@
 {% extends "errors/error_base.html" %}
 
-{% block title %}404 Not Found | Mosudi Tech Profile{% endblock %}
+{% block title %}404 Page Not Found | Isiaka Mosudi — IoT, Edge &amp; Infrastructure, Vienna{% endblock %}
+{% block meta_description %}The requested page could not be found on mioemi.com. Browse IT stability services, engineering projects, portfolio, or contact Isiaka Mosudi in Vienna.{% endblock %}
 
 {% block content %}
-<section class="d-flex align-items-center justify-content-center vh-100 bg-light text-center">
-    <div class="container">
-        <h1 class="display-1 fw-bold text-warning">404</h1>
-        <h2 class="fw-semibold mb-3">Page Not Found</h2>
-        <p class="text-muted mb-4">
-            Oops! The page you’re looking for doesn’t exist or has been moved.
+<section class="py-5 bg-light rounded-4 shadow-sm text-center">
+    <div class="container py-4">
+        <p class="display-1 fw-bold text-warning mb-2" aria-hidden="true">404</p>
+        <h1 class="h2 fw-bold mb-3">Page Not Found</h1>
+        <p class="lead text-muted mx-auto mb-4" style="max-width: 600px;">
+            The page you’re looking for doesn’t exist, may have been renamed, or has moved.
+            Use one of the sections below to find what you need.
         </p>
-        <a href="{{ url_for('index') }}" class="btn btn-outline-primary px-4">
-            <i class="bi bi-arrow-left-circle"></i> Go Back Home
-        </a>
+
+        <div class="row g-3 justify-content-center text-start mb-4" style="max-width: 780px; margin: 0 auto;">
+            <div class="col-md-4">
+                <a href="{{ url_for('services') }}" class="card h-100 border-0 shadow-sm text-decoration-none text-dark">
+                    <div class="card-body">
+                        <h2 class="h6 fw-semibold text-primary mb-1">
+                            <i class="bi bi-shield-check me-1"></i> IT Stability Services
+                        </h2>
+                        <p class="small text-muted mb-0">Vienna SME IT support, Wi-Fi, backups, and care plans.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('projects') }}" class="card h-100 border-0 shadow-sm text-decoration-none text-dark">
+                    <div class="card-body">
+                        <h2 class="h6 fw-semibold text-primary mb-1">
+                            <i class="bi bi-diagram-3 me-1"></i> Projects
+                        </h2>
+                        <p class="small text-muted mb-0">Networking, KVM/GlusterFS, Icinga2, IoT &amp; edge systems.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('contact') }}" class="card h-100 border-0 shadow-sm text-decoration-none text-dark">
+                    <div class="card-body">
+                        <h2 class="h6 fw-semibold text-primary mb-1">
+                            <i class="bi bi-envelope me-1"></i> Contact
+                        </h2>
+                        <p class="small text-muted mb-0">Get in touch by form, email, or WhatsApp.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <nav aria-label="Helpful site links" class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ url_for('index') }}" class="btn btn-primary px-4">
+                <i class="bi bi-house-door me-1"></i> Home
+            </a>
+            <a href="{{ url_for('about') }}" class="btn btn-outline-secondary px-3">About</a>
+            <a href="{{ url_for('portfolio') }}" class="btn btn-outline-secondary px-3">Portfolio / CV</a>
+            <a href="{{ url_for('gallery') }}" class="btn btn-outline-secondary px-3">Gallery</a>
+            <a href="{{ url_for('sitemap_xml') }}" class="btn btn-outline-secondary px-3">Sitemap</a>
+        </nav>
     </div>
 </section>
 {% endblock %}

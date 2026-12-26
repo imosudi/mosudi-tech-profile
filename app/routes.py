@@ -182,6 +182,16 @@ def gallery():
 
 
 
+@app.route("/impressum")
+def impressum():
+    return render_template("impressum.html")
+
+
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
 @app.route("/message-sent")
 def message_sent():
     return render_template("message_sent.html")

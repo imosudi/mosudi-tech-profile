@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <h1 class="fw-bold mb-2">Privacy Policy (Datenschutzerklärung)</h1>
+        <p class="text-muted mb-4">
+          Notice on the processing of personal data on <strong>mioemi.com</strong> pursuant to the
+          EU General Data Protection Regulation (GDPR / DSGVO) and the Austrian Data Protection Act (DSG).
+        </p>
+
+        <div class="alert alert-warning" role="note">
+          <strong>Draft / Placeholder — Owner Confirmation Required:</strong>
+          Please verify all sections marked <code>[TODO: Owner to confirm]</code> — in particular
+          controller address, hosting provider location, data retention periods, and any analytics tools —
+          and consider review by a qualified legal adviser.
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">1. Data Controller</h2>
+            <p class="mb-1"><strong>Isiaka Olukayode Mosudi</strong></p>
+            <p class="mb-1"><code>[TODO: Owner to confirm street address and postal code]</code>, Vienna, Austria</p>
+            <p class="mb-0">
+              Email: <a href="mailto:imosudi@outlook.com">imosudi@outlook.com</a>
+              <span class="text-muted small">(TODO: Owner to confirm privacy contact email)</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">2. Hosting &amp; Server Log Files</h2>
+            <p>
+              When you visit this website, the web server automatically records technical access data
+              (for example IP address, date and time of request, requested URL, HTTP status code, referrer URL,
+              and browser/operating system user agent) to ensure reliable operation and security.
+            </p>
+            <ul class="small mb-0">
+              <li><strong>Legal basis:</strong> Legitimate interest (Art. 6(1)(f) GDPR) in secure, reliable website operation.</li>
+              <li><strong>Hosting provider:</strong> <code>[TODO: Owner to confirm hosting provider and server country/region]</code></li>
+              <li><strong>Retention period:</strong> <code>[TODO: Owner to confirm log rotation/retention period, e.g. 14–30 days]</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">3. Contact Form &amp; Email Delivery (AWS SES)</h2>
+            <p>
+              When you submit the <a href="{{ url_for('contact') }}">contact form</a>, the data you enter
+              (name, email address, optional subject category/topic, and message) is processed solely to handle
+              your enquiry and reply to you.
+            </p>
+            <ul class="small mb-0">
+              <li><strong>Legal basis:</strong> Pre-contractual measures / responding to your request (Art. 6(1)(b) GDPR) and legitimate interest (Art. 6(1)(f) GDPR).</li>
+              <li><strong>Email processor:</strong> Messages are transmitted via Amazon Web Services Simple Email Service (AWS SES, currently configured to <code>email-smtp.us-east-1.amazonaws.com</code> unless overridden by environment settings). <code>[TODO: Owner to confirm AWS region, DPA, and EU-US Data Privacy Framework / SCC details]</code></li>
+              <li><strong>Storage &amp; retention:</strong> Form messages are not stored in the website database; they are delivered by email. <code>[TODO: Owner to confirm email retention period]</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">4. Spam Protection (Google reCAPTCHA)</h2>
+            <p>
+              To protect the contact form against automated spam and abuse, this site uses Google reCAPTCHA v2
+              (Google Ireland Limited / Google LLC). When the contact page loads, your browser connects to
+              Google's servers, which may process your IP address and interaction signals.
+            </p>
+            <ul class="small mb-0">
+              <li><strong>Legal basis:</strong> Legitimate interest (Art. 6(1)(f) GDPR) in protecting the site from abuse and spam. <code>[TODO: Owner to confirm whether consent gating before loading reCAPTCHA is required]</code></li>
+              <li><strong>Third-party policy:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">5. Cookies, Local Storage &amp; Session Security</h2>
+            <p class="mb-0">
+              This website uses a technically necessary session cookie issued by Flask to protect the contact
+              form against Cross-Site Request Forgery (CSRF). No advertising or cross-site marketing cookies are set
+              by this application.
+              <code>[TODO: Owner to confirm whether any additional cookies or third-party scripts are active in production]</code>
+            </p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">6. Web Analytics</h2>
+            <p class="mb-0">
+              <code>[TODO: Owner to confirm analytics choice.]</code>
+              No analytics script is currently enabled in this repository. If privacy-respecting analytics
+              (or any other measurement tool) is introduced later, this policy will be updated prior to activation.
+            </p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">7. External CDNs &amp; Fonts</h2>
+            <p class="mb-0">
+              To deliver stylesheets, icons, and interactive scripts, pages currently load static assets from
+              <code>cdn.jsdelivr.net</code> (Bootstrap, Bootstrap Icons, AOS, Toastify, Typed.js, Vanilla-Tilt,
+              and Mermaid on project diagram pages) and Google Fonts on the Portfolio page. When loading these
+              resources, your IP address is transmitted to the respective CDN operator.
+            </p>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-semibold text-primary mb-3">8. Your Rights under GDPR</h2>
+            <p>
+              You have the right to request access to your personal data (Art. 15), rectification (Art. 16),
+              erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and to object
+              to processing (Art. 21). To exercise these rights, please contact us using the details in Section 1.
+            </p>
+            <p class="mb-0">
+              You also have the right to lodge a complaint with the Austrian Data Protection Authority
+              (<em>Österreichische Datenschutzbehörde</em>, <a href="https://www.dsb.gv.at/" target="_blank" rel="noopener noreferrer">dsb.gv.at</a>).
+            </p>
+          </div>
+        </div>
+
+        <p class="small text-muted mt-4">
+          Last updated: 26 December 2026. See also our <a href="{{ url_for('impressum') }}">Impressum</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

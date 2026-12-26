@@ -45,6 +45,14 @@ class Config:
     MAIL_PASSWORD = os.getenv('MIO_MAIL_PASSWORD')  # Load from env
     MAIL_DEFAULT_SENDER = os.getenv('MIO_MAIL_DEFAULT_SENDER', 'info@mioemi.com')
 
+    # Optional Google Search Console verification token (leave unset until owner adds it)
+    GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "")
+
+    # Optional sender auto-confirmation email (disabled until owner approves SES template/test)
+    SEND_CONTACT_CONFIRMATION = os.getenv("SEND_CONTACT_CONFIRMATION", "False").lower() == "true"
+
+    # Security / static asset caching defaults
+    SEND_FILE_MAX_AGE_DEFAULT = int(os.getenv("SEND_FILE_MAX_AGE_DEFAULT", 60 * 60 * 24 * 30))
 
 
 RECAPTCHA_SITE_KEY      = os.getenv("MIO_RECAPTCHA_SITE_KEY", '6LeFlWkrAAAA')

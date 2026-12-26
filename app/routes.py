@@ -1,5 +1,6 @@
 import os
-from flask import render_template, redirect, url_for, flash
+from xml.etree.ElementTree import Element, SubElement, tostring
+from flask import Response, render_template, redirect, url_for, flash
 from flask_mail import Message
 
 from app.config import RECAPTCHA_SITE_KEY
@@ -7,6 +8,35 @@ from . import app, mail
 from .extensions import db
 from .forms import ContactForm
 from .models import Project
+from .seo import SITE_URL, get_sitemap_entries, professional_service_jsonld
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /debug-mail",
+        f"Sitemap: {SITE_URL}/sitemap.xml",
+        "",
+    ]
+    return Response("\n".join(lines), mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for entry in get_sitemap_entries():
+        url_el = SubElement(urlset, "url")
+        SubElement(url_el, "loc").text = entry["loc"]
+        if entry.get("lastmod"):
+            SubElement(url_el, "lastmod").text = entry["lastmod"]
+        if entry.get("changefreq"):
+            SubElement(url_el, "changefreq").text = entry["changefreq"]
+        if entry.get("priority"):
+            SubElement(url_el, "priority").text = entry["priority"]
+    xml_bytes = tostring(urlset, encoding="utf-8", xml_declaration=True)
+    return Response(xml_bytes, mimetype="application/xml; charset=utf-8")
 
 
 @app.route('/')
@@ -57,7 +87,11 @@ def contact():
 
 @app.route('/services')
 def services():
-    return render_template('services.html', title='My Services')
+    return render_template(
+        'services.html',
+        title='IT Stability Services',
+        extra_jsonld=[professional_service_jsonld()],
+    )
 
 
 @app.route("/network-infrastructure")
@@ -70,7 +104,7 @@ def infra_monitoring():
 
 @app.route("/kvm_virtualisation")
 def kvm_gluster_infra():
-    return render_template("projects/kvm_virtualisation.html", title="Icinga2 Monitoring System")
+    return render_template("projects/kvm_virtualisation.html", title="KVM & GlusterFS Virtualisation")
 
 @app.route("/point-to-point")
 def point_to_point():

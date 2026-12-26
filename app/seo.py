@@ -4,9 +4,9 @@ from __future__ import annotations
 
 SITE_URL = "https://mioemi.com"
 SITE_AUTHOR = "Isiaka Mosudi"
-SITE_TAGLINE = "Isiaka Mosudi — IoT, Edge & Infrastructure, Vienna"
+SITE_TAGLINE = "Isiaka Mosudi: IoT, Edge & Infrastructure, Vienna"
 DEFAULT_OG_IMAGE = f"{SITE_URL}/static/images/og-image.jpg"
-DEFAULT_OG_IMAGE_ALT = "Isiaka Mosudi — IoT, Edge & Infrastructure, Vienna"
+DEFAULT_OG_IMAGE_ALT = "Isiaka Mosudi: IoT, Edge & Infrastructure, Vienna"
 
 # ISO-8601 date used as default lastmod for static/template pages.
 # Update when page content is materially revised.
@@ -26,7 +26,7 @@ PAGE_META: dict[str, dict] = {
     "index": {
         "title": "Home",
         "description": (
-            "Isiaka Mosudi (Mio) — IoT, edge systems, and IT infrastructure engineer based in Vienna, Austria. "
+            "Isiaka Mosudi (Mio) is an IoT, edge systems, and IT infrastructure engineer based in Vienna, Austria. "
             "Explore infrastructure projects, MSc research, and Vienna SME IT stability services."
         ),
         "path": "/",
@@ -75,7 +75,7 @@ PAGE_META: dict[str, dict] = {
     "portfolio": {
         "title": "Portfolio & CV",
         "description": (
-            "View and download the CV and technical portfolio summary of Isiaka Mosudi — "
+            "View and download the CV and technical portfolio summary of Isiaka Mosudi covering "
             "network infrastructure, Linux systems, backend APIs, and IoT/edge engineering in Vienna."
         ),
         "path": "/portfolio",
@@ -261,7 +261,7 @@ def professional_service_jsonld() -> dict:
     return {
         "@context": "https://schema.org",
         "@type": "ProfessionalService",
-        "name": "Isiaka Mosudi — IT Stability Services",
+        "name": "Isiaka Mosudi: IT Stability Services",
         "url": f"{SITE_URL}/services",
         "description": (
             "IT stability services, network troubleshooting, email reliability, encrypted backups, "

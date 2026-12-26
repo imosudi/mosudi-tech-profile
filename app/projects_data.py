@@ -93,7 +93,7 @@ DETAIL_PROJECTS: list[dict] = [
             "An open, reproducible device-to-edge-to-cloud architecture for real-time smart home "
             "energy monitoring, appliance disaggregation (NILM), and intelligent power analytics. "
             "EdgeNergy combines IoT telemetry, Eclipse Mosquitto MQTT messaging, and lightweight "
-            "TensorFlow Lite (TinyML) inference running directly at the edge — enabling low-latency, "
+            "TensorFlow Lite (TinyML) inference running directly at the edge, enabling low-latency, "
             "local-first, privacy-preserving energy intelligence in a Dockerised stack."
         ),
         "problem": (
@@ -137,7 +137,7 @@ DETAIL_PROJECTS: list[dict] = [
         "summary": (
             "Internet infrastructure, networking, AI and distributed systems explained from first "
             "principles. Inside Digital Systems breaks down how real-world digital and physical "
-            "systems behave — in plain, accessible British English with concrete analogies for "
+            "systems behave, in plain, accessible British English with concrete analogies for "
             "students, technicians, SME owners, and curious non-specialists."
         ),
         "problem": (
@@ -172,7 +172,7 @@ DETAIL_PROJECTS: list[dict] = [
                 ),
             },
             {
-                "title": "MQTT — How Small Devices Talk Without Shouting",
+                "title": "MQTT: How Small Devices Talk Without Shouting",
                 "date": "26 December 2026",
                 "format": "Podcast episode & short sample",
                 "summary": (
@@ -181,7 +181,7 @@ DETAIL_PROJECTS: list[dict] = [
                 ),
             },
             {
-                "title": "Chicken Coop and Fish Pond — An Integrated Farm System",
+                "title": "Chicken Coop and Fish Pond: An Integrated Farm System",
                 "date": "26 December 2026",
                 "format": "Educational video (5 min)",
                 "summary": (
@@ -208,7 +208,7 @@ DETAIL_PROJECTS: list[dict] = [
         "summary": (
             "A smart agricultural monitoring framework designed for West African farm settlements. "
             "Uses adaptive sensing algorithms to adjust sensor sleep cycles based on environmental "
-            "conditions — balancing power efficiency and data reliability."
+            "conditions, balancing power efficiency and data reliability."
         ),
         "problem": (
             "Fixed-interval agricultural sensors deplete battery reserves quickly in remote, "
@@ -266,7 +266,7 @@ DETAIL_PROJECTS: list[dict] = [
     },
     {
         "slug": "carstand-marketplace",
-        "title": "CarStand — Smart Vehicle Marketplace",
+        "title": "CarStand: Smart Vehicle Marketplace",
         "category": "Mobile & Full-Stack",
         "date": "TODO: Owner to confirm dates",
         "lastmod": "2026-12-26",
@@ -326,7 +326,7 @@ DETAIL_PROJECTS: list[dict] = [
     },
     {
         "slug": "sentinelpi",
-        "title": "SentinelPi — Intelligent Infrastructure Surveillance",
+        "title": "SentinelPi: Intelligent Infrastructure Surveillance",
         "category": "IoT & Edge Security",
         "date": "TODO: Owner to confirm dates",
         "lastmod": "2026-12-26",
@@ -356,7 +356,7 @@ DETAIL_PROJECTS: list[dict] = [
     },
     {
         "slug": "geo-mec",
-        "title": "GEO-MEC — Geographic Context-Aware Mobility Management",
+        "title": "GEO-MEC: Geographic Context-Aware Mobility Management",
         "category": "Edge & 6G Research",
         "date": "TODO: Owner to confirm dates",
         "lastmod": "2026-12-26",
@@ -386,7 +386,7 @@ DETAIL_PROJECTS: list[dict] = [
     },
     {
         "slug": "iotlibre",
-        "title": "IoTLibre — Open IoT Management Platform",
+        "title": "IoTLibre: Open IoT Management Platform",
         "category": "IoT & Microservices",
         "date": "TODO: Owner to confirm dates",
         "lastmod": "2026-12-26",

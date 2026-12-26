@@ -2,11 +2,11 @@
 
 All notable updates to **mioemi.com** (`mosudi-tech-profile`) are documented in this file.
 
-## [2026-12-26] — Review & Action Report Remediation
+## [2026-12-26]: Review & Action Report Remediation
 
 ### Added
 - `/robots.txt` and dynamic `/sitemap.xml` generated from the route and project registry.
-- Per-page SEO metadata helper (`app/seo.py`) with unique `<title>`, meta description, canonical URL, Open Graph, and Twitter Card tags following `"Page | Isiaka Mosudi — IoT, Edge & Infrastructure, Vienna"`.
+- Per-page SEO metadata helper (`app/seo.py`) with unique `<title>`, meta description, canonical URL, Open Graph, and Twitter Card tags following `"Page | Isiaka Mosudi: IoT, Edge & Infrastructure, Vienna"`.
 - JSON-LD structured data: `Person`, `WebSite`, `ProfessionalService` (with Vienna `areaServed` and service catalogue), and `FAQPage` on `/services`.
 - Optional `GOOGLE_SITE_VERIFICATION` env hook for Search Console verification.
 - `/impressum` and `/privacy` routes/templates with clearly marked `[TODO: Owner to confirm]` legal and GDPR placeholders, linked in the footer.

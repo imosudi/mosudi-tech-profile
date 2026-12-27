@@ -10,7 +10,7 @@
         Send a message below or reach out directly via email or WhatsApp.
       </p>
       <p class="small text-muted mb-0">
-        <strong>Expected reply time:</strong> Usually within 1–2 business days.
+        <strong>Expected reply time:</strong> {{ site_contact_reply_time }}
       </p>
     </div>
 
@@ -103,13 +103,13 @@
         Alternatively, reach me directly:
       </p>
       <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a href="mailto:imosudi@outlook.com" class="text-decoration-none fw-semibold text-primary">
-          <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i>imosudi@outlook.com
+        <a href="mailto:{{ site_contact_email }}" class="text-decoration-none fw-semibold text-primary">
+          <i class="bi bi-envelope-fill me-1" aria-hidden="true"></i>{{ site_contact_email }}
         </a>
-        <a href="tel:+4368120662665" class="text-decoration-none fw-semibold text-dark">
-          <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>+43 681 20662665
+        <a href="tel:{{ site_contact_phone|replace(' ', '') }}" class="text-decoration-none fw-semibold text-dark">
+          <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>{{ site_contact_phone }}
         </a>
-        <a href="https://wa.me/4368120662665" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold text-success">
+        <a href="https://wa.me/{{ site_contact_phone|replace('+', '')|replace(' ', '') }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold text-success">
           <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp Chat
         </a>
       </div>

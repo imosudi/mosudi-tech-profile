@@ -15,9 +15,12 @@
 <!-- Macro to render a consistent accessible gallery card -->
 {% macro gallery_grid(images, folder, label_prefix) %}
 <div class="row g-4">
-  {% for img, w, h in images %}
+  {% for item in images %}
+    {% set img = item[0] %}
+    {% set w = item[1] %}
+    {% set h = item[2] %}
+    {% set alt_text = item[3] if item|length > 3 else (label_prefix ~ " (photo " ~ loop.index ~ ")") %}
     {% set orientation = "portrait" if h > w else "landscape" %}
-    {% set alt_text = label_prefix ~ " (photo " ~ loop.index ~ ")" %}
     {% set img_url = asset_url('images/gallery/' ~ folder ~ '/' ~ img) %}
     <div class="col-12 col-sm-6 col-md-4 col-lg-3"
          data-aos="zoom-in"
@@ -82,13 +85,6 @@
 <section class="py-5 bg-light rounded-4">
   <div class="container">
     <h2 class="h3 fw-bold mb-4 text-center" data-aos="fade-right">IEEE SMC 2025</h2>
-    {% set ieee_smc_images = [
-      ("2025-10-05_17_13_38.png", 1280, 960),
-      ("IMG_20251005_134216_102.jpg", 1400, 1050),
-      ("IMG_20251006_183527_858.jpg", 1050, 1400),
-      ("IMG_20251006_185223_450.jpg", 1400, 1050),
-      ("IMG_20251006_185500_844.jpg", 1400, 1050)
-    ] %}
     {{ gallery_grid(ieee_smc_images, "ieee_smc2025", "IEEE SMC 2025 conference") }}
   </div>
 </section>

@@ -439,3 +439,90 @@ def test_blog_rss_and_cookieless_analytics(client):
             if usr:
                 user_datastore.delete_user(usr)
             db.session.commit()
+
+
+def test_unified_admin_modules(client):
+    from datetime import datetime, timezone
+    from flask_security import hash_password
+    from app import db, user_datastore
+    from app.models import ContactEnquiry, SiteSetting
+
+    admin_routes = [
+        "/admin",
+        "/admin/podcast",
+        "/admin/blog",
+        "/admin/projects",
+        "/admin/gallery",
+        "/admin/enquiries",
+        "/admin/services",
+        "/admin/portfolio",
+        "/admin/settings",
+        "/admin/analytics",
+    ]
+    for r in admin_routes:
+        assert client.get(r, follow_redirects=False).status_code in (302, 401), f"Unauth allowed on {r}"
+
+    app.config["WTF_CSRF_ENABLED"] = False
+    with app.app_context():
+        admin_role = user_datastore.find_or_create_role(name="admin")
+        u = user_datastore.find_user(email="pytest-suite@example.com")
+        if not u:
+            u = user_datastore.create_user(
+                email="pytest-suite@example.com",
+                password=hash_password("TestPass123!"),
+                confirmed_at=datetime.now(timezone.utc),
+            )
+        user_datastore.add_role_to_user(u, admin_role)
+        eq = ContactEnquiry(
+            name="Test Client",
+            email="client@example.com",
+            subject="Wi-Fi Help",
+            message="Testing enquiries inbox.",
+            status="New",
+        )
+        db.session.add(eq)
+        db.session.commit()
+        eq_id = eq.id
+
+    try:
+        login = client.post(
+            "/login",
+            data={"email": "pytest-suite@example.com", "password": "TestPass123!"},
+            follow_redirects=False,
+        )
+        assert login.status_code == 302 and login.headers["Location"].endswith("/admin")
+
+        for r in admin_routes:
+            resp = client.get(r)
+            assert resp.status_code == 200, f"{r} returned {resp.status_code}"
+
+        # Mark enquiry replied
+        assert b"Mark Archived" in client.post(f"/admin/enquiries/{eq_id}/status/Replied", follow_redirects=True).data
+
+        # Update site settings and verify /contact reflects them
+        client.post(
+            "/admin/settings",
+            data={
+                "contact_email": "info@mioemi.com",
+                "contact_phone": "+43 681 20662665",
+                "contact_reply_time": "Within 24 hours.",
+                "google_site_verification": "",
+                "show_services_german_summary": "y",
+                "show_current_proof": "y",
+            },
+            follow_redirects=True,
+        )
+        assert b"Within 24 hours." in client.get("/contact").data
+    finally:
+        with app.app_context():
+            row = db.session.get(ContactEnquiry, eq_id)
+            if row:
+                db.session.delete(row)
+            for k in ("contact_email", "contact_phone", "contact_reply_time", "google_site_verification", "show_current_proof"):
+                s = db.session.get(SiteSetting, k)
+                if s:
+                    db.session.delete(s)
+            usr = user_datastore.find_user(email="pytest-suite@example.com")
+            if usr:
+                user_datastore.delete_user(usr)
+            db.session.commit()

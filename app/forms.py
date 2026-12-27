@@ -123,3 +123,93 @@ class BlogPostForm(FlaskForm):
     body = TextAreaField("Article Body (plain text / paragraphs)", validators=[DataRequired(), Length(min=20)])
     is_published = BooleanField("Publish on /blog", default=False)
     submit = SubmitField("Save Post")
+
+
+class ProjectEntryForm(FlaskForm):
+    title = StringField("Project Title", validators=[DataRequired(), Length(min=3, max=200)])
+    slug = StringField("URL Slug (optional)", validators=[Optional(), Length(max=180)])
+    category = StringField("Category", validators=[DataRequired(), Length(min=2, max=80)])
+    date_label = StringField("Date / Period", validators=[DataRequired(), Length(min=2, max=80)])
+    status = StringField("Status", validators=[DataRequired(), Length(min=2, max=80)])
+    role = StringField("Role", validators=[DataRequired(), Length(min=2, max=120)])
+    summary = TextAreaField("Summary", validators=[DataRequired(), Length(min=10, max=1500)])
+    problem = TextAreaField("Problem Statement", validators=[DataRequired(), Length(min=10, max=1500)])
+    outcome = TextAreaField("Outcome & Metrics", validators=[DataRequired(), Length(min=10, max=1500)])
+    stack_csv = StringField("Tech Stack (comma-separated)", validators=[Optional(), Length(max=500)])
+    features_lines = TextAreaField("Key Highlights (one per line)", validators=[Optional(), Length(max=2000)])
+    repo_url = StringField("Repository URL", validators=[Optional(), Length(max=500)])
+    demo_url = StringField("Demo / Feed URL", validators=[Optional(), Length(max=500)])
+    demo_label = StringField("Demo Button Label", validators=[Optional(), Length(max=120)])
+    display_order = IntegerField("Display Order", validators=[DataRequired(), NumberRange(min=1, max=9999)], default=10)
+    is_published = BooleanField("Published on /projects", default=True)
+    submit = SubmitField("Save Project")
+
+
+class GalleryPhotoForm(FlaskForm):
+    section_key = SelectField(
+        "Gallery Section",
+        choices=[
+            ("data_centre_operations", "Data Centre Operations"),
+            ("api_project", "API Project Stakeholders Explainer"),
+            ("training_session", "Technical Training Workshops"),
+            ("network_project", "Network Implementation"),
+            ("ieee_smc2025", "IEEE SMC 2025"),
+            ("personal", "Personal"),
+        ],
+        validators=[DataRequired()],
+    )
+    alt_text = StringField("Alt Text / Caption", validators=[DataRequired(), Length(min=3, max=255)])
+    photo_upload = FileField(
+        "Upload Photo (JPG, PNG, or WebP)",
+        validators=[Optional(), FileAllowed(["jpg", "jpeg", "png", "webp"], "Only JPG, PNG, or WebP images are allowed.")],
+    )
+    display_order = IntegerField("Display Order", validators=[DataRequired(), NumberRange(min=1, max=9999)], default=10)
+    is_published = BooleanField("Published on /gallery", default=True)
+    submit = SubmitField("Save Photo")
+
+
+class ServiceOfferingForm(FlaskForm):
+    group_key = SelectField(
+        "Section",
+        choices=[
+            ("fast_fix", "Immediate Problem Fixes"),
+            ("package", "Office Stability Packages"),
+            ("care_plan", "Ongoing Care Plans"),
+            ("audit", "Advanced Linux & Infrastructure Audit"),
+        ],
+        validators=[DataRequired()],
+    )
+    title = StringField("Service Title", validators=[DataRequired(), Length(min=3, max=160)])
+    description = TextAreaField("Description", validators=[DataRequired(), Length(min=10, max=1000)])
+    price_label = StringField("Price Label (e.g. €140 fixed)", validators=[DataRequired(), Length(min=2, max=80)])
+    icon_class = StringField("Bootstrap Icon Class (e.g. bi-wifi)", validators=[DataRequired(), Length(min=3, max=60)], default="bi-shield-check")
+    badge_text = StringField("Optional Badge (e.g. Most Selected)", validators=[Optional(), Length(max=40)])
+    display_order = IntegerField("Display Order", validators=[DataRequired(), NumberRange(min=1, max=9999)], default=10)
+    is_published = BooleanField("Published on /services", default=True)
+    submit = SubmitField("Save Service")
+
+
+class ServiceFaqForm(FlaskForm):
+    question = StringField("Question", validators=[DataRequired(), Length(min=5, max=255)])
+    answer = TextAreaField("Answer", validators=[DataRequired(), Length(min=10, max=2000)])
+    display_order = IntegerField("Display Order", validators=[DataRequired(), NumberRange(min=1, max=9999)], default=10)
+    is_published = BooleanField("Published on /services", default=True)
+    submit = SubmitField("Save FAQ")
+
+
+class PortfolioPdfForm(FlaskForm):
+    pdf_file = FileField(
+        "Upload New Portfolio / CV PDF",
+        validators=[DataRequired(), FileAllowed(["pdf"], "Only .pdf files are allowed.")],
+    )
+    submit = SubmitField("Upload Portfolio PDF")
+
+
+class SiteSettingsForm(FlaskForm):
+    contact_email = StringField("Public Contact Email", validators=[DataRequired(), Email(), Length(max=160)])
+    contact_phone = StringField("Public Phone / WhatsApp", validators=[DataRequired(), Length(min=5, max=60)])
+    contact_reply_time = StringField("Expected Reply Time", validators=[DataRequired(), Length(min=3, max=160)])
+    google_site_verification = StringField("Google Search Console Verification Token", validators=[Optional(), Length(max=200)])
+    show_services_german_summary = BooleanField("Show German Summary on /services", default=True)
+    show_current_proof = BooleanField("Show Current Work & Proof on Homepage", default=True)
+    submit = SubmitField("Save Settings")

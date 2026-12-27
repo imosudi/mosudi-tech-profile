@@ -31,7 +31,7 @@ class Config:
     SECURITY_CHANGEABLE     = os.getenv("MIO_SECURITY_CHANGEABLE", "True") == "True"
     SECURITY_SEND_REGISTER_EMAIL = os.getenv("SECURITY_SEND_REGISTER_EMAIL", "False") == "True"
     SECURITY_EMAIL_SENDER   = os.getenv("MIO_MAIL_DEFAULT_SENDER", "info@mioemi.com")
-    SECURITY_POST_LOGIN_VIEW = "/admin/podcast"
+    SECURITY_POST_LOGIN_VIEW = "/admin"
     SECURITY_POST_LOGOUT_VIEW = "/"
     SECURITY_POST_REGISTER_VIEW = "/login"
     SECURITY_POST_CONFIRM_VIEW = "/login"

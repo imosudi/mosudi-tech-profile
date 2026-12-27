@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Gallery Admin</h1>
+        <p class="text-muted small mb-0">Upload photos (auto-resized to 1400px with EXIF stripped) or toggle visibility.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_gallery_new') }}" class="btn btn-primary btn-sm">+ Upload Photo</a>
+        <a href="{{ url_for('gallery') }}" class="btn btn-outline-secondary btn-sm">View /gallery</a>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-uppercase">
+            <tr>
+              <th>Preview</th>
+              <th>Section</th>
+              <th>Alt Text / File</th>
+              <th>Size</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ph in photos %}
+            <tr>
+              <td>
+                <img src="{{ asset_url('images/gallery/' ~ ph.section_key ~ '/' ~ ph.filename) }}"
+                     alt="{{ ph.alt_text }}" width="64" height="48" style="object-fit: cover;" class="rounded">
+              </td>
+              <td class="small">{{ ph.section_title }}</td>
+              <td class="small">
+                <div class="fw-semibold">{{ ph.alt_text }}</div>
+                <code>{{ ph.filename }}</code>
+              </td>
+              <td class="small text-muted">{{ ph.width }}×{{ ph.height }}</td>
+              <td>
+                <span class="badge bg-{{ 'success' if ph.is_published else 'secondary' }}">
+                  {{ 'Visible' if ph.is_published else 'Hidden' }}
+                </span>
+              </td>
+              <td class="text-end text-nowrap">
+                <form method="POST" action="{{ url_for('admin_gallery_toggle', photo_id=ph.id) }}" class="d-inline">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Hide' if ph.is_published else 'Show' }}</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_gallery_delete', photo_id=ph.id) }}" class="d-inline" onsubmit="return confirm('Remove this photo from gallery?');">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

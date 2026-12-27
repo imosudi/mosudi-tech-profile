@@ -1,5 +1,6 @@
 import os
 import re
+import subprocess
 import time
 import urllib.request
 from collections import defaultdict, deque
@@ -15,14 +16,33 @@ from werkzeug.utils import secure_filename
 from app.config import RECAPTCHA_SITE_KEY
 from . import app, mail
 from .extensions import db
-from .forms import AdminActionForm, BlogPostForm, ContactForm, PodcastEpisodeForm, RssImportForm
-from .models import BlogPost, PageViewStat, PodcastEpisode, Project, SiteSetting
-from .projects_data import (
-    CUSTOM_PROJECTS,
-    DETAIL_PROJECTS,
-    get_project_by_slug,
-    get_project_sitemap_entries,
+from .forms import (
+    AdminActionForm,
+    BlogPostForm,
+    ContactForm,
+    GalleryPhotoForm,
+    PodcastEpisodeForm,
+    PortfolioPdfForm,
+    ProjectEntryForm,
+    RssImportForm,
+    ServiceFaqForm,
+    ServiceOfferingForm,
+    SiteSettingsForm,
 )
+from .models import (
+    BlogPost,
+    ContactEnquiry,
+    GalleryPhoto,
+    PageViewStat,
+    PodcastEpisode,
+    Project,
+    ProjectEntry,
+    ServiceFaq,
+    ServiceOffering,
+    SiteSetting,
+)
+from .projects_data import CUSTOM_PROJECTS
+from .seed_data import GALLERY_SECTIONS
 from .seo import (
     SITE_URL,
     faq_jsonld,
@@ -109,7 +129,16 @@ def sitemap_xml():
         }
         for p in BlogPost.query.filter_by(is_published=True).all()
     ]
-    all_entries = get_sitemap_entries(extra_entries=get_project_sitemap_entries(SITE_URL) + blog_entries)
+    project_entries = [
+        {
+            "loc": f"{SITE_URL}/projects/{p.slug}",
+            "lastmod": p.lastmod or "2026-12-26",
+            "changefreq": "monthly",
+            "priority": "0.6",
+        }
+        for p in ProjectEntry.query.filter_by(is_published=True).all()
+    ]
+    all_entries = get_sitemap_entries(extra_entries=project_entries + blog_entries)
     for entry in all_entries:
         url_el = SubElement(urlset, "url")
         SubElement(url_el, "loc").text = entry["loc"]
@@ -136,20 +165,25 @@ def about():
 
 @app.route('/projects')
 def projects():
+    db_projects = (
+        ProjectEntry.query.filter_by(is_published=True)
+        .order_by(ProjectEntry.display_order.asc(), ProjectEntry.id.asc())
+        .all()
+    )
     return render_template(
         'projects.html',
         title='Projects',
         custom_projects=CUSTOM_PROJECTS,
-        detail_projects=DETAIL_PROJECTS,
+        detail_projects=[p.to_dict() for p in db_projects],
     )
 
 
 @app.route('/projects/<slug>')
 def project_detail(slug: str):
-    project = get_project_by_slug(slug)
-    if not project:
+    row = ProjectEntry.query.filter_by(slug=slug, is_published=True).first()
+    if not row:
         abort(404)
-    project_view = project.copy()
+    project_view = row.to_dict()
     if slug == "inside-digital-systems":
         db_episodes = (
             PodcastEpisode.query.filter_by(is_published=True)
@@ -193,6 +227,17 @@ def contact():
             subject_category = dict(form.subject_choice.choices).get(form.subject_choice.data, "")
             subject_text = form.subject.data.strip() or subject_category or "General Enquiry"
 
+            # Persist enquiry in admin inbox alongside email delivery
+            enquiry = ContactEnquiry(
+                name=form.name.data.strip(),
+                email=form.email.data.strip(),
+                subject=subject_text[:160],
+                message=form.message.data.strip(),
+                status="New",
+            )
+            db.session.add(enquiry)
+            db.session.commit()
+
             msg = Message(
                 subject=f"[Portfolio] {subject_text}",
                 sender=os.getenv('MIO_MAIL_DEFAULT_SENDER', 'info@mioemi.com'),
@@ -234,12 +279,30 @@ def _get_bool_setting(key: str, default: bool = True) -> bool:
 
 @app.route('/services')
 def services():
+    offerings = (
+        ServiceOffering.query.filter_by(is_published=True)
+        .order_by(ServiceOffering.display_order.asc(), ServiceOffering.id.asc())
+        .all()
+    )
+    faq_rows = (
+        ServiceFaq.query.filter_by(is_published=True)
+        .order_by(ServiceFaq.display_order.asc(), ServiceFaq.id.asc())
+        .all()
+    )
+    faqs = [(f.question, f.answer) for f in faq_rows] if faq_rows else SERVICES_FAQ
+    grouped = {
+        "fast_fix": [o for o in offerings if o.group_key == "fast_fix"],
+        "package": [o for o in offerings if o.group_key == "package"],
+        "care_plan": [o for o in offerings if o.group_key == "care_plan"],
+        "audit": [o for o in offerings if o.group_key == "audit"],
+    }
     return render_template(
         'services.html',
         title='IT Stability Services',
-        faqs=SERVICES_FAQ,
+        grouped_services=grouped,
+        faqs=faqs,
         show_german_summary=_get_bool_setting("show_services_german_summary", default=True),
-        extra_jsonld=[professional_service_jsonld(), faq_jsonld(SERVICES_FAQ)],
+        extra_jsonld=[professional_service_jsonld(), faq_jsonld(faqs)],
     )
 
 
@@ -265,93 +328,25 @@ def point_to_point():
 
 @app.route("/gallery")
 def gallery():
-
-    api_project_images = [
-        ("IMG_20220301_153402_6.jpg", 700, 1400),
-        ("IMG_20220301_153421_5.jpg", 1400, 700),
-        ("IMG_20220301_153444_1.jpg", 1400, 700),
-        ("IMG_20220301_153559_8.jpg", 1400, 700),
-        ("IMG_20220302_114137_6.jpg", 1050, 1400),
-        ("IMG_20220302_114145_4.jpg", 1050, 1400),
-        ("IMG_20220302_125805_1.jpg", 1400, 700),
-        ("IMG_20220302_125831_6.jpg", 700, 1400),
-        ("IMG_20220302_125900_7.jpg", 700, 1400),
-        ("IMG_20220302_130131_8.jpg", 700, 1400),
-        ("IMG_20220302_130159_9.jpg", 700, 1400),
-        ("IMG_20220302_130228_7.jpg", 1400, 700),
-        ("IMG_20220302_130246_9.jpg", 700, 1400),
-        ("IMG_20220303_095640_1.jpg", 700, 1400),
-        ("IMG_20220303_095728_5.jpg", 700, 1400),
-    ]
-
-    training_images = [
-        ("IMG_20170728_123227.jpg", 1400, 1050),
-        ("img_20170801_171500_1024.jpg", 1024, 768),
-        ("img_20170801_171506_1024.jpg", 1024, 768),
-        ("img_20170801_171514_1024.jpg", 1024, 768),
-        ("img_20170801_171523.jpg", 1400, 1050),
-        ("img_20170801_171529_1024.jpg", 768, 1024),
-        ("img_20170801_171529.jpg", 1050, 1400),
-        ("IMG_20170801_180555.jpg", 1400, 1050),
-        ("IMG_20170801_180650.jpg", 1400, 1050),
-        ("IMG_20170801_180654.jpg", 1400, 1050),
-    ]
-
-    network_images = [
-        ("IMG_20210122_183531_6.jpg", 1050, 1400),
-        ("IMG_20210122_183542_5.jpg", 1050, 1400),
-        ("IMG_20210123_102605_4.jpg", 700, 1400),
-        ("IMG_20210123_102626_8.jpg", 700, 1400),
-        ("IMG_20210123_102754_9.jpg", 1050, 1400),
-        ("IMG_20210123_103002_2.jpg", 1050, 1400),
-        ("IMG_20210123_103015_0.jpg", 1050, 1400),
-        ("IMG_20210125_083711_4.jpg", 700, 1400),
-        ("IMG_20210125_084046_9.jpg", 700, 1400),
-        ("IMG_20210212_154832_7.jpg", 700, 1400),
-        ("IMG_20210212_154853_4.jpg", 700, 1400),
-        ("IMG_20210212_155011_5.jpg", 700, 1400),
-        ("IMG_20210212_155030_1.jpg", 700, 1400),
-        ("IMG_20250104_114219_4.jpg", 1050, 1400),
-        ("IMG_20250223_182456_556.jpg", 1050, 1400),
-        ("IMG_20250223_182507_034.jpg", 1050, 1400),
-        ("IMG_20250223_182511_500.jpg", 1050, 1400),
-        ("IMG_20250223_182610_263.jpg", 1050, 1400),
-        ("IMG_20250225_192254_894.jpg", 1050, 1400),
-        ("IMG_20250320_114944_483.jpg", 788, 1400),
-        ("IMG_20250320_115123_753.jpg", 788, 1400),
-        ("IMG_20250320_115155_960.jpg", 788, 1400),
-        ("IMG_20250320_115220_721.jpg", 788, 1400),
-        ("IMG_20250320_120100_559.jpg", 788, 1400),
-        ("IMG_20250320_120138_924.jpg", 788, 1400),
-    ]
-
-    data_centre_images = [
-        ("IMG_20260703_133205_441.jpg", 1400, 1050),
-        ("IMG_20260703_133340_569.jpg", 1400, 1050),
-        ("IMG_20260703_161534_302.jpg", 1400, 1050),
-        ("IMG_20260703_161615_091.jpg", 1400, 1050),
-        ("IMG_20260703_161621_793.jpg", 1400, 1050),
-        ("IMG_20260703_161653_022.jpg", 1400, 1050),
-        ("IMG_20260703_161701_158.jpg", 1400, 1050),
-        ("IMG_20260703_161705_511.jpg", 1400, 1050),
-        ("IMG_20260706_191808_680.jpg", 1050, 1400),
-        ("IMG_20260706_191833_953.jpg", 1050, 1400),
-        ("IMG_20260706_201240_203.jpg", 1050, 1400),
-    ]
-
-    personal_images = [
-        ("vienna_winter_portrait.jpg", 1050, 1400),
-        ("full_length_winter_portrait.png", 1050, 1400),
-    ]
+    photos = (
+        GalleryPhoto.query.filter_by(is_published=True)
+        .order_by(GalleryPhoto.display_order.asc(), GalleryPhoto.id.asc())
+        .all()
+    )
+    by_section: dict[str, list[tuple[str, int, int, str]]] = defaultdict(list)
+    for ph in photos:
+        by_section[ph.section_key].append((ph.filename, ph.width, ph.height, ph.alt_text))
 
     return render_template(
         "gallery.html",
         title="Gallery",
-        api_project_images=api_project_images,
-        training_images=training_images,
-        network_images=network_images,
-        data_centre_images=data_centre_images,
-        personal_images=personal_images,
+        gallery_by_section=by_section,
+        api_project_images=by_section.get("api_project", []),
+        training_images=by_section.get("training_session", []),
+        network_images=by_section.get("network_project", []),
+        data_centre_images=by_section.get("data_centre_operations", []),
+        ieee_smc_images=by_section.get("ieee_smc2025", []),
+        personal_images=by_section.get("personal", []),
     )
 
 
@@ -852,17 +847,507 @@ def admin_analytics():
     )
 
 
-@app.route("/admin/settings")
+def _set_setting(key: str, value: str) -> None:
+    row = db.session.get(SiteSetting, key)
+    if row is None:
+        db.session.add(SiteSetting(key=key, value=value))
+    else:
+        row.value = value
+
+
+def _get_str_setting(key: str, default: str = "") -> str:
+    row = db.session.get(SiteSetting, key)
+    return row.value if row is not None else default
+
+
+@app.route("/admin")
+@login_required
+@roles_required("admin")
+def admin_dashboard():
+    stats = {
+        "podcast_total": PodcastEpisode.query.count(),
+        "podcast_published": PodcastEpisode.query.filter_by(is_published=True).count(),
+        "blog_total": BlogPost.query.count(),
+        "blog_published": BlogPost.query.filter_by(is_published=True).count(),
+        "projects_total": ProjectEntry.query.count(),
+        "projects_published": ProjectEntry.query.filter_by(is_published=True).count(),
+        "gallery_total": GalleryPhoto.query.count(),
+        "services_total": ServiceOffering.query.count(),
+        "enquiries_new": ContactEnquiry.query.filter_by(status="New").count(),
+        "enquiries_total": ContactEnquiry.query.count(),
+        "total_views": db.session.query(func.coalesce(func.sum(PageViewStat.hits), 0)).scalar() or 0,
+    }
+    recent_enquiries = ContactEnquiry.query.order_by(ContactEnquiry.created_at.desc()).limit(5).all()
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Admin Dashboard",
+            "description": "mioemi.com administration dashboard.",
+            "path": "/admin",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin",
+    )
+    return render_template("admin/dashboard.html", stats=stats, recent_enquiries=recent_enquiries, page_seo=page_seo)
+
+
+# ---------- Projects Admin ----------
+@app.route("/admin/projects")
+@login_required
+@roles_required("admin")
+def admin_projects_list():
+    items = ProjectEntry.query.order_by(ProjectEntry.display_order.asc(), ProjectEntry.id.asc()).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(None, override={"title": "Projects Admin", "path": "/admin/projects", "robots": "noindex, nofollow"}, fallback_path="/admin/projects")
+    return render_template("admin/projects_list.html", projects=items, action_form=action_form, page_seo=page_seo)
+
+
+@app.route("/admin/projects/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_projects_new():
+    form = ProjectEntryForm()
+    if form.validate_on_submit():
+        slug = _slugify((form.slug.data or "").strip() or form.title.data)
+        if ProjectEntry.query.filter_by(slug=slug).first():
+            slug = f"{slug}-{int(time.time())}"
+        item = ProjectEntry(
+            slug=slug,
+            title=form.title.data.strip(),
+            category=form.category.data.strip(),
+            date_label=form.date_label.data.strip(),
+            lastmod=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            status=form.status.data.strip(),
+            role=form.role.data.strip(),
+            summary=form.summary.data.strip(),
+            problem=form.problem.data.strip(),
+            outcome=form.outcome.data.strip(),
+            stack_csv=(form.stack_csv.data or "").strip(),
+            features_lines=(form.features_lines.data or "").strip(),
+            repo_url=(form.repo_url.data or "").strip() or None,
+            demo_url=(form.demo_url.data or "").strip() or None,
+            demo_label=(form.demo_label.data or "").strip() or None,
+            display_order=form.display_order.data,
+            is_published=bool(form.is_published.data),
+        )
+        db.session.add(item)
+        db.session.commit()
+        flash(f"Added project: {item.title}", "success")
+        return redirect(url_for("admin_projects_list"))
+    page_seo = resolve_seo(None, override={"title": "New Project", "path": "/admin/projects/new", "robots": "noindex, nofollow"}, fallback_path="/admin/projects/new")
+    return render_template("admin/projects_form.html", form=form, project=None, page_seo=page_seo)
+
+
+@app.route("/admin/projects/<int:project_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_projects_edit(project_id: int):
+    item = db.session.get(ProjectEntry, project_id)
+    if not item:
+        abort(404)
+    form = ProjectEntryForm(obj=item)
+    if form.validate_on_submit():
+        item.title = form.title.data.strip()
+        candidate = _slugify((form.slug.data or "").strip() or item.title)
+        existing = ProjectEntry.query.filter_by(slug=candidate).first()
+        if not existing or existing.id == item.id:
+            item.slug = candidate
+        item.category = form.category.data.strip()
+        item.date_label = form.date_label.data.strip()
+        item.lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        item.status = form.status.data.strip()
+        item.role = form.role.data.strip()
+        item.summary = form.summary.data.strip()
+        item.problem = form.problem.data.strip()
+        item.outcome = form.outcome.data.strip()
+        item.stack_csv = (form.stack_csv.data or "").strip()
+        item.features_lines = (form.features_lines.data or "").strip()
+        item.repo_url = (form.repo_url.data or "").strip() or None
+        item.demo_url = (form.demo_url.data or "").strip() or None
+        item.demo_label = (form.demo_label.data or "").strip() or None
+        item.display_order = form.display_order.data
+        item.is_published = bool(form.is_published.data)
+        db.session.commit()
+        flash(f"Updated project: {item.title}", "success")
+        return redirect(url_for("admin_projects_list"))
+    page_seo = resolve_seo(None, override={"title": f"Edit: {item.title}", "path": f"/admin/projects/{item.id}/edit", "robots": "noindex, nofollow"}, fallback_path=f"/admin/projects/{item.id}/edit")
+    return render_template("admin/projects_form.html", form=form, project=item, page_seo=page_seo)
+
+
+@app.route("/admin/projects/<int:project_id>/toggle", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_projects_toggle(project_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    item = db.session.get(ProjectEntry, project_id)
+    if not item:
+        abort(404)
+    item.is_published = not item.is_published
+    db.session.commit()
+    flash(f"Project '{item.title}' is now {'published' if item.is_published else 'hidden'}.", "info")
+    return redirect(url_for("admin_projects_list"))
+
+
+@app.route("/admin/projects/<int:project_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_projects_delete(project_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    item = db.session.get(ProjectEntry, project_id)
+    if not item:
+        abort(404)
+    title = item.title
+    db.session.delete(item)
+    db.session.commit()
+    flash(f"Deleted project: {title}", "info")
+    return redirect(url_for("admin_projects_list"))
+
+
+# ---------- Gallery Admin ----------
+def _process_uploaded_gallery_photo(file_storage, section_key: str) -> tuple[str, int, int]:
+    filename = secure_filename(file_storage.filename)
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+        raise ValueError("Unsupported image format.")
+    folder = os.path.join(app.static_folder or "", "images", "gallery", section_key)
+    os.makedirs(folder, exist_ok=True)
+    stem = os.path.splitext(filename)[0]
+    target_name = f"{stem}_{int(time.time())}{ext}"
+    target_path = os.path.join(folder, target_name)
+    file_storage.save(target_path)
+
+    # Resize to max 1400px and strip EXIF/GPS metadata if ffmpeg is available
+    w, h = 1400, 1050
+    try:
+        tmp_path = target_path + ".opt" + ext
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error", "-i", target_path,
+            "-map_metadata", "-1",
+            "-vf", "scale='if(gt(iw,ih),min(1400,iw),-2)':'if(gt(iw,ih),-2,min(1400,ih))'",
+        ]
+        if ext in (".jpg", ".jpeg"):
+            cmd += ["-q:v", "4"]
+        cmd.append(tmp_path)
+        subprocess.run(cmd, check=True)
+        os.replace(tmp_path, target_path)
+        dims = subprocess.check_output(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", target_path]
+        ).decode().strip()
+        w_s, h_s = dims.split("x")
+        w, h = int(w_s), int(h_s)
+    except Exception:
+        pass
+    return target_name, w, h
+
+
+@app.route("/admin/gallery")
+@login_required
+@roles_required("admin")
+def admin_gallery_list():
+    photos = GalleryPhoto.query.order_by(GalleryPhoto.section_key.asc(), GalleryPhoto.display_order.asc(), GalleryPhoto.id.desc()).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(None, override={"title": "Gallery Admin", "path": "/admin/gallery", "robots": "noindex, nofollow"}, fallback_path="/admin/gallery")
+    return render_template("admin/gallery_list.html", photos=photos, action_form=action_form, page_seo=page_seo)
+
+
+@app.route("/admin/gallery/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_gallery_new():
+    form = GalleryPhotoForm()
+    if form.validate_on_submit():
+        if not form.photo_upload.data or not form.photo_upload.data.filename:
+            flash("Please choose an image file to upload.", "error")
+        else:
+            fname, w, h = _process_uploaded_gallery_photo(form.photo_upload.data, form.section_key.data)
+            section_titles = dict(form.section_key.choices)
+            photo = GalleryPhoto(
+                section_key=form.section_key.data,
+                section_title=section_titles.get(form.section_key.data, form.section_key.data),
+                filename=fname,
+                width=w,
+                height=h,
+                alt_text=form.alt_text.data.strip(),
+                display_order=form.display_order.data,
+                is_published=bool(form.is_published.data),
+            )
+            db.session.add(photo)
+            db.session.commit()
+            flash("Uploaded and optimised gallery photo.", "success")
+            return redirect(url_for("admin_gallery_list"))
+    page_seo = resolve_seo(None, override={"title": "Upload Gallery Photo", "path": "/admin/gallery/new", "robots": "noindex, nofollow"}, fallback_path="/admin/gallery/new")
+    return render_template("admin/gallery_form.html", form=form, photo=None, page_seo=page_seo)
+
+
+@app.route("/admin/gallery/<int:photo_id>/toggle", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_gallery_toggle(photo_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    ph = db.session.get(GalleryPhoto, photo_id)
+    if not ph:
+        abort(404)
+    ph.is_published = not ph.is_published
+    db.session.commit()
+    flash(f"Photo '{ph.alt_text}' is now {'visible' if ph.is_published else 'hidden'}.", "info")
+    return redirect(url_for("admin_gallery_list"))
+
+
+@app.route("/admin/gallery/<int:photo_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_gallery_delete(photo_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    ph = db.session.get(GalleryPhoto, photo_id)
+    if not ph:
+        abort(404)
+    db.session.delete(ph)
+    db.session.commit()
+    flash(f"Removed photo entry: {ph.alt_text}", "info")
+    return redirect(url_for("admin_gallery_list"))
+
+
+# ---------- Contact Enquiries Inbox ----------
+@app.route("/admin/enquiries")
+@login_required
+@roles_required("admin")
+def admin_enquiries_list():
+    enquiries = ContactEnquiry.query.order_by(ContactEnquiry.created_at.desc(), ContactEnquiry.id.desc()).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(None, override={"title": "Enquiries Inbox", "path": "/admin/enquiries", "robots": "noindex, nofollow"}, fallback_path="/admin/enquiries")
+    return render_template("admin/enquiries_list.html", enquiries=enquiries, action_form=action_form, page_seo=page_seo)
+
+
+@app.route("/admin/enquiries/<int:enquiry_id>/status/<new_status>", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_enquiry_status(enquiry_id: int, new_status: str):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    if new_status not in ("New", "Replied", "Archived"):
+        abort(400)
+    item = db.session.get(ContactEnquiry, enquiry_id)
+    if not item:
+        abort(404)
+    item.status = new_status
+    db.session.commit()
+    flash(f"Marked enquiry #{item.id} as {new_status}.", "info")
+    return redirect(url_for("admin_enquiries_list"))
+
+
+@app.route("/admin/enquiries/<int:enquiry_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_enquiry_delete(enquiry_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    item = db.session.get(ContactEnquiry, enquiry_id)
+    if not item:
+        abort(404)
+    db.session.delete(item)
+    db.session.commit()
+    flash("Deleted enquiry.", "info")
+    return redirect(url_for("admin_enquiries_list"))
+
+
+# ---------- Services & FAQ Admin ----------
+@app.route("/admin/services")
+@login_required
+@roles_required("admin")
+def admin_services_list():
+    offerings = ServiceOffering.query.order_by(ServiceOffering.group_key.asc(), ServiceOffering.display_order.asc()).all()
+    faqs = ServiceFaq.query.order_by(ServiceFaq.display_order.asc(), ServiceFaq.id.asc()).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(None, override={"title": "Services & FAQ Admin", "path": "/admin/services", "robots": "noindex, nofollow"}, fallback_path="/admin/services")
+    return render_template("admin/services_list.html", offerings=offerings, faqs=faqs, action_form=action_form, page_seo=page_seo)
+
+
+@app.route("/admin/services/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_services_new():
+    form = ServiceOfferingForm()
+    if form.validate_on_submit():
+        svc = ServiceOffering(
+            group_key=form.group_key.data,
+            title=form.title.data.strip(),
+            description=form.description.data.strip(),
+            price_label=form.price_label.data.strip(),
+            icon_class=form.icon_class.data.strip(),
+            badge_text=(form.badge_text.data or "").strip() or None,
+            display_order=form.display_order.data,
+            is_published=bool(form.is_published.data),
+        )
+        db.session.add(svc)
+        db.session.commit()
+        flash(f"Added service: {svc.title}", "success")
+        return redirect(url_for("admin_services_list"))
+    page_seo = resolve_seo(None, override={"title": "Add Service", "path": "/admin/services/new", "robots": "noindex, nofollow"}, fallback_path="/admin/services/new")
+    return render_template("admin/services_form.html", form=form, item=None, mode="service", page_seo=page_seo)
+
+
+@app.route("/admin/services/<int:service_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_services_edit(service_id: int):
+    svc = db.session.get(ServiceOffering, service_id)
+    if not svc:
+        abort(404)
+    form = ServiceOfferingForm(obj=svc)
+    if form.validate_on_submit():
+        svc.group_key = form.group_key.data
+        svc.title = form.title.data.strip()
+        svc.description = form.description.data.strip()
+        svc.price_label = form.price_label.data.strip()
+        svc.icon_class = form.icon_class.data.strip()
+        svc.badge_text = (form.badge_text.data or "").strip() or None
+        svc.display_order = form.display_order.data
+        svc.is_published = bool(form.is_published.data)
+        db.session.commit()
+        flash(f"Updated service: {svc.title}", "success")
+        return redirect(url_for("admin_services_list"))
+    page_seo = resolve_seo(None, override={"title": f"Edit: {svc.title}", "path": f"/admin/services/{svc.id}/edit", "robots": "noindex, nofollow"}, fallback_path=f"/admin/services/{svc.id}/edit")
+    return render_template("admin/services_form.html", form=form, item=svc, mode="service", page_seo=page_seo)
+
+
+@app.route("/admin/services/<int:service_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_services_delete(service_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    svc = db.session.get(ServiceOffering, service_id)
+    if not svc:
+        abort(404)
+    db.session.delete(svc)
+    db.session.commit()
+    flash("Deleted service.", "info")
+    return redirect(url_for("admin_services_list"))
+
+
+@app.route("/admin/services/faq/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_faq_new():
+    form = ServiceFaqForm()
+    if form.validate_on_submit():
+        faq = ServiceFaq(
+            question=form.question.data.strip(),
+            answer=form.answer.data.strip(),
+            display_order=form.display_order.data,
+            is_published=bool(form.is_published.data),
+        )
+        db.session.add(faq)
+        db.session.commit()
+        flash("Added FAQ.", "success")
+        return redirect(url_for("admin_services_list"))
+    page_seo = resolve_seo(None, override={"title": "Add FAQ", "path": "/admin/services/faq/new", "robots": "noindex, nofollow"}, fallback_path="/admin/services/faq/new")
+    return render_template("admin/services_form.html", form=form, item=None, mode="faq", page_seo=page_seo)
+
+
+@app.route("/admin/services/faq/<int:faq_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_faq_edit(faq_id: int):
+    faq = db.session.get(ServiceFaq, faq_id)
+    if not faq:
+        abort(404)
+    form = ServiceFaqForm(obj=faq)
+    if form.validate_on_submit():
+        faq.question = form.question.data.strip()
+        faq.answer = form.answer.data.strip()
+        faq.display_order = form.display_order.data
+        faq.is_published = bool(form.is_published.data)
+        db.session.commit()
+        flash("Updated FAQ.", "success")
+        return redirect(url_for("admin_services_list"))
+    page_seo = resolve_seo(None, override={"title": "Edit FAQ", "path": f"/admin/services/faq/{faq.id}/edit", "robots": "noindex, nofollow"}, fallback_path=f"/admin/services/faq/{faq.id}/edit")
+    return render_template("admin/services_form.html", form=form, item=faq, mode="faq", page_seo=page_seo)
+
+
+@app.route("/admin/services/faq/<int:faq_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_faq_delete(faq_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    faq = db.session.get(ServiceFaq, faq_id)
+    if not faq:
+        abort(404)
+    db.session.delete(faq)
+    db.session.commit()
+    flash("Deleted FAQ.", "info")
+    return redirect(url_for("admin_services_list"))
+
+
+# ---------- Portfolio / CV PDF Admin ----------
+@app.route("/admin/portfolio", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_portfolio():
+    form = PortfolioPdfForm()
+    pdf_path = os.path.join(app.static_folder or "", "docs", "portfolio.pdf")
+    if form.validate_on_submit():
+        os.makedirs(os.path.dirname(pdf_path), exist_ok=True)
+        form.pdf_file.data.save(pdf_path)
+        flash("Updated portfolio.pdf successfully.", "success")
+        return redirect(url_for("admin_portfolio"))
+
+    pdf_info = None
+    if os.path.isfile(pdf_path):
+        st = os.stat(pdf_path)
+        pdf_info = {
+            "size_mb": round(st.st_size / (1024 * 1024), 2),
+            "modified": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        }
+    page_seo = resolve_seo(None, override={"title": "Portfolio PDF Admin", "path": "/admin/portfolio", "robots": "noindex, nofollow"}, fallback_path="/admin/portfolio")
+    return render_template("admin/portfolio.html", form=form, pdf_info=pdf_info, page_seo=page_seo)
+
+
+# ---------- Expanded Site Settings ----------
+@app.route("/admin/settings", methods=["GET", "POST"])
 @login_required
 @roles_required("admin")
 def admin_settings():
+    form = SiteSettingsForm()
+    if form.validate_on_submit():
+        _set_setting("contact_email", form.contact_email.data.strip())
+        _set_setting("contact_phone", form.contact_phone.data.strip())
+        _set_setting("contact_reply_time", form.contact_reply_time.data.strip())
+        _set_setting("google_site_verification", (form.google_site_verification.data or "").strip())
+        _set_setting("show_services_german_summary", "true" if form.show_services_german_summary.data else "false")
+        _set_setting("show_current_proof", "true" if form.show_current_proof.data else "false")
+        db.session.commit()
+        flash("Site settings saved.", "success")
+        return redirect(url_for("admin_settings"))
+
+    if request.method == "GET":
+        form.contact_email.data = _get_str_setting("contact_email", "imosudi@outlook.com")
+        form.contact_phone.data = _get_str_setting("contact_phone", "+43 681 20662665")
+        form.contact_reply_time.data = _get_str_setting("contact_reply_time", "Usually within 1–2 business days.")
+        form.google_site_verification.data = _get_str_setting("google_site_verification", app.config.get("GOOGLE_SITE_VERIFICATION", ""))
+        form.show_services_german_summary.data = _get_bool_setting("show_services_german_summary", default=True)
+        form.show_current_proof.data = _get_bool_setting("show_current_proof", default=True)
+
     action_form = AdminActionForm()
     show_german = _get_bool_setting("show_services_german_summary", default=True)
     page_seo = resolve_seo(
         None,
         override={
             "title": "Site Settings",
-            "description": "Manage site-wide toggles.",
+            "description": "Manage site-wide toggles and contact details.",
             "path": "/admin/settings",
             "robots": "noindex, nofollow",
         },
@@ -870,6 +1355,7 @@ def admin_settings():
     )
     return render_template(
         "admin/settings.html",
+        form=form,
         action_form=action_form,
         show_german_summary=show_german,
         page_seo=page_seo,

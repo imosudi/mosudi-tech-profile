@@ -4,27 +4,60 @@
 <section class="py-4">
   <div class="container" style="max-width: 780px;">
     <h1 class="h3 fw-bold mb-1">Site Settings</h1>
-    <p class="text-muted small mb-4">
-      Control visibility of optional sections across the public website.
-    </p>
+    <p class="text-muted small mb-4">Manage public contact details, Search Console verification, and section visibility.</p>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              {{ form.contact_email.label(class="form-label fw-semibold") }}
+              {{ form.contact_email(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.contact_phone.label(class="form-label fw-semibold") }}
+              {{ form.contact_phone(class="form-control") }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.contact_reply_time.label(class="form-label fw-semibold") }}
+            {{ form.contact_reply_time(class="form-control") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.google_site_verification.label(class="form-label fw-semibold") }}
+            {{ form.google_site_verification(class="form-control", placeholder="Search Console HTML tag token") }}
+          </div>
+
+          <div class="form-check mb-2">
+            {{ form.show_services_german_summary(class="form-check-input") }}
+            {{ form.show_services_german_summary.label(class="form-check-label fw-semibold") }}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.show_current_proof(class="form-check-input") }}
+            {{ form.show_current_proof.label(class="form-check-label fw-semibold") }}
+          </div>
+
+          {{ form.submit(class="btn btn-primary px-4") }}
+        </form>
+      </div>
+    </div>
 
     <div class="card border-0 shadow-sm">
       <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h2 class="h5 fw-semibold mb-1">Services Page: German Summary (<code>#german-summary</code>)</h2>
-          <p class="small text-muted mb-0">
-            Currently:
-            {% if show_german_summary %}
-              <span class="badge bg-success">Visible on /services</span>
-            {% else %}
-              <span class="badge bg-secondary">Hidden on /services</span>
-            {% endif %}
-          </p>
+          <h2 class="h6 fw-semibold mb-1">Quick Toggle: Services German Summary</h2>
+          <span class="badge bg-{{ 'success' if show_german_summary else 'secondary' }}">
+            {{ 'Visible on /services' if show_german_summary else 'Hidden on /services' }}
+          </span>
         </div>
-
         <form method="POST" action="{{ url_for('admin_toggle_german_summary') }}">
           {{ action_form.hidden_tag() }}
-          <button type="submit" class="btn btn-sm {% if show_german_summary %}btn-outline-danger{% else %}btn-primary{% endif %}">
+          <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if show_german_summary else 'btn-primary' }}">
             {{ 'Hide German Summary' if show_german_summary else 'Show German Summary' }}
           </button>
         </form>

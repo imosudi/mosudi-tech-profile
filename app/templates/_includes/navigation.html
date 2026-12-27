@@ -33,60 +33,50 @@
 
         {% if current_user.is_authenticated %}
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'admin_podcast_list' %}active{% endif %}"
-             {% if request.endpoint == 'admin_podcast_list' %}aria-current="page"{% endif %}
-             href="{{ url_for('admin_podcast_list') }}">
-            <i class="bi bi-mic me-1" aria-hidden="true"></i>Podcast Admin
+          <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+             {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %}
+             href="{{ url_for('admin_dashboard') }}">
+            <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
           </a>
         </li>
 
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'admin_podcast_new' %}active{% endif %}"
-             {% if request.endpoint == 'admin_podcast_new' %}aria-current="page"{% endif %}
-             href="{{ url_for('admin_podcast_new') }}">
-            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Episode
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Manage
           </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><a class="dropdown-item" href="{{ url_for('admin_podcast_list') }}">Podcast Episodes</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_blog_list') }}">Blog &amp; Notes</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_projects_list') }}">Projects</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_gallery_list') }}">Gallery</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_services_list') }}">Services &amp; FAQs</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_portfolio') }}">Portfolio PDF</a></li>
+          </ul>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin_blog') %}active{% endif %}"
-             {% if request.endpoint and request.endpoint.startswith('admin_blog') %}aria-current="page"{% endif %}
-             href="{{ url_for('admin_blog_list') }}">
-            <i class="bi bi-journal-text me-1" aria-hidden="true"></i>Blog Admin
+          <a class="nav-link {% if request.endpoint == 'admin_enquiries_list' %}active{% endif %}"
+             href="{{ url_for('admin_enquiries_list') }}">
+            Enquiries
           </a>
         </li>
 
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'admin_analytics' %}active{% endif %}"
-             {% if request.endpoint == 'admin_analytics' %}aria-current="page"{% endif %}
              href="{{ url_for('admin_analytics') }}">
-            <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Analytics
+            Analytics
           </a>
         </li>
 
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'admin_settings' %}active{% endif %}"
-             {% if request.endpoint == 'admin_settings' %}aria-current="page"{% endif %}
              href="{{ url_for('admin_settings') }}">
-            <i class="bi bi-sliders me-1" aria-hidden="true"></i>Settings
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_for('project_detail', slug='inside-digital-systems') }}">
-            <i class="bi bi-play-btn me-1" aria-hidden="true"></i>Public Podcast
+            Settings
           </a>
         </li>
 
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('index') }}">View Site</a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'security.change_password' %}active{% endif %}"
-             href="{{ url_for_security('change_password') }}">
-            Password
-          </a>
         </li>
 
         <li class="nav-item ms-lg-2">

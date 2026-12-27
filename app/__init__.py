@@ -7,9 +7,21 @@ from flask_mail import Mail
 from flask_moment import Moment
 from .extensions import db
 from .forms import AdminLoginForm
-from .models import BlogPost, PageViewStat, PodcastEpisode, Role, SiteSetting, User
+from .models import (
+    BlogPost,
+    ContactEnquiry,
+    GalleryPhoto,
+    PageViewStat,
+    PodcastEpisode,
+    ProjectEntry,
+    Role,
+    ServiceFaq,
+    ServiceOffering,
+    SiteSetting,
+    User,
+)
 from .config import Config
-from .projects_data import get_project_by_slug
+from .seed_data import seed_all_defaults
 from .seo import resolve_seo, person_jsonld, website_jsonld, SITE_URL
 
 # Instantiate Flask app directly
@@ -38,15 +50,28 @@ def asset_url(filename: str) -> str:
     return url_for("static", filename=filename, v=version) if version else url_for("static", filename=filename)
 
 
+def _get_setting(key: str, default: str = "") -> str:
+    try:
+        row = db.session.get(SiteSetting, key)
+        return row.value if row is not None else default
+    except Exception:
+        return default
+
+
 @app.context_processor
 def inject_site_globals():
+    gsc = _get_setting("google_site_verification", "") or app.config.get("GOOGLE_SITE_VERIFICATION", "")
     return {
         "site_url": SITE_URL,
         "current_year": datetime.now(timezone.utc).year,
         "seo": resolve_seo(request.endpoint, fallback_path=request.path),
         "base_jsonld": [person_jsonld(), website_jsonld()],
-        "google_site_verification": app.config.get("GOOGLE_SITE_VERIFICATION", ""),
+        "google_site_verification": gsc,
         "asset_url": asset_url,
+        "site_contact_email": _get_setting("contact_email", "imosudi@outlook.com"),
+        "site_contact_phone": _get_setting("contact_phone", "+43 681 20662665"),
+        "site_contact_reply_time": _get_setting("contact_reply_time", "Usually within 1–2 business days."),
+        "show_current_proof": _get_setting("show_current_proof", "true").lower() == "true",
     }
 
 
@@ -109,33 +134,12 @@ def apply_security_and_cache_headers(response):
     return response
 
 
-def _seed_initial_podcast_episodes() -> None:
-    if PodcastEpisode.query.first() is not None:
-        return
-    ids_project = get_project_by_slug("inside-digital-systems")
-    if not ids_project:
-        return
-    for idx, ep in enumerate(ids_project.get("episodes", []), start=1):
-        db.session.add(
-            PodcastEpisode(
-                title=ep["title"],
-                date_label=ep["date"],
-                format_label=ep.get("format", "Podcast episode & webcast"),
-                summary=ep["summary"],
-                video_file=ep.get("video_file"),
-                display_order=idx * 10,
-                is_published=True,
-            )
-        )
-    db.session.commit()
-
-
 # Create database tables
 with app.app_context():
     db.create_all()
     admin_role = user_datastore.find_or_create_role(
         name="admin",
-        description="Administrator with access to podcast management",
+        description="Administrator with access to site management",
     )
     admin_identity = (os.getenv("MIO_ADMIN_EMAIL") or os.getenv("username") or "").strip()
     admin_password = os.getenv("MIO_ADMIN_PASSWORD") or os.getenv("password") or ""
@@ -166,7 +170,7 @@ with app.app_context():
             demo_user.confirmed_at = datetime.now(timezone.utc)
         user_datastore.add_role_to_user(demo_user, admin_role)
     db.session.commit()
-    _seed_initial_podcast_episodes()
+    seed_all_defaults()
 
 
 @app.cli.command("create-admin")

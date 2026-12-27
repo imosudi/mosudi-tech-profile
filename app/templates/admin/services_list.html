@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Services &amp; FAQs Admin</h1>
+        <p class="text-muted small mb-0">Changes update `/services` and its JSON-LD schema automatically.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_services_new') }}" class="btn btn-primary btn-sm">+ Add Service</a>
+        <a href="{{ url_for('admin_faq_new') }}" class="btn btn-outline-primary btn-sm">+ Add FAQ</a>
+        <a href="{{ url_for('services') }}" class="btn btn-outline-secondary btn-sm">View /services</a>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Service Offerings</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-uppercase">
+            <tr>
+              <th>Group</th>
+              <th>Title</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in offerings %}
+            <tr>
+              <td class="small"><code>{{ s.group_key }}</code></td>
+              <td class="fw-semibold">{{ s.title }}</td>
+              <td class="small">{{ s.price_label }}</td>
+              <td><span class="badge bg-{{ 'success' if s.is_published else 'secondary' }}">{{ 'Published' if s.is_published else 'Hidden' }}</span></td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('admin_services_edit', service_id=s.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form method="POST" action="{{ url_for('admin_services_delete', service_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete service?');">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Frequently Asked Questions</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-uppercase">
+            <tr>
+              <th>Question</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in faqs %}
+            <tr>
+              <td class="small fw-semibold">{{ f.question }}</td>
+              <td><span class="badge bg-{{ 'success' if f.is_published else 'secondary' }}">{{ 'Published' if f.is_published else 'Hidden' }}</span></td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('admin_faq_edit', faq_id=f.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form method="POST" action="{{ url_for('admin_faq_delete', faq_id=f.id) }}" class="d-inline" onsubmit="return confirm('Delete FAQ?');">
+                  {{ action_form.hidden_tag() }}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

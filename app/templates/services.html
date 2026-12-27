@@ -32,47 +32,18 @@
   <p class="text-center text-muted mb-5">Focused diagnosis and resolution of recurring office IT issues.</p>
 
   <div class="row g-4">
-
+    {% for item in grouped_services.fast_fix %}
     <div class="col-md-4">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-wifi display-6 text-primary mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Wi-Fi Stabilisation</h3>
-          {# TODO: Owner approves final wording (softened from "Permanent resolution") #}
-          <p class="small text-muted">
-            Root-cause diagnosis and lasting stabilisation of unstable or slow wireless connectivity.
-          </p>
-          <div class="price-tag fw-bold">€120 – €220</div>
+          <i class="bi {{ item.icon_class }} display-6 mb-3" aria-hidden="true"></i>
+          <h3 class="h5">{{ item.title }}</h3>
+          <p class="small text-muted">{{ item.description }}</p>
+          <div class="price-tag fw-bold">{{ item.price_label }}</div>
         </div>
       </div>
     </div>
-
-    <div class="col-md-4">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-router display-6 text-primary mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Internet Dropout Repair</h3>
-          <p class="small text-muted">
-            Diagnosis and correction of router, NAT, and DHCP conflicts.
-          </p>
-          <div class="price-tag fw-bold">€140 fixed</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-hdd-network display-6 text-primary mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Shared Folder / NAS Access</h3>
-          <p class="small text-muted">
-            Restore secure file access and permission structure.
-          </p>
-          <div class="price-tag fw-bold">€120</div>
-        </div>
-      </div>
-    </div>
-
+    {% endfor %}
   </div>
 </section>
 
@@ -85,60 +56,18 @@
   </p>
 
   <div class="row g-4">
-
+    {% for item in grouped_services.package %}
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm">
         <div class="card-body">
-          <i class="bi bi-diagram-3 display-6 text-success mb-3" aria-hidden="true"></i>
-          {# TODO: Owner approves final package name (softened from "Office Never Stops") #}
-          <h3 class="h5">Office Network Resilience</h3>
-          <p class="small text-muted">
-            Structured network design aimed at reducing outages and device conflicts.
-          </p>
-          <div class="price-tag fw-bold">€380 – €650</div>
+          <i class="bi {{ item.icon_class }} display-6 mb-3" aria-hidden="true"></i>
+          <h3 class="h5">{{ item.title }}</h3>
+          <p class="small text-muted">{{ item.description }}</p>
+          <div class="price-tag fw-bold">{{ item.price_label }}</div>
         </div>
       </div>
     </div>
-
-    <div class="col-md-6">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-envelope-check display-6 text-success mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Email Reliability Setup</h3>
-          <p class="small text-muted">
-            SPF, DKIM and delivery corrections for dependable communication.
-          </p>
-          <div class="price-tag fw-bold">€280 – €520</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-6">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-shield-lock display-6 text-success mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Automatic Backup Protection</h3>
-          <p class="small text-muted">
-            Encrypted daily backups with restore verification.
-          </p>
-          <div class="price-tag fw-bold">€420 setup</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-6">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-laptop display-6 text-success mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Secure Remote Office</h3>
-          <p class="small text-muted">
-            Controlled VPN access without exposing internal infrastructure.
-          </p>
-          <div class="price-tag fw-bold">€320 – €600</div>
-        </div>
-      </div>
-    </div>
-
+    {% endfor %}
   </div>
 </section>
 
@@ -151,36 +80,23 @@
   </p>
 
   <div class="row g-4">
-
-    <div class="col-md-6">
-      <div class="card service-card h-100 border-0 shadow-sm">
-        <div class="card-body">
-          <i class="bi bi-activity display-6 text-warning mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Monitoring Care</h3>
-          <p class="small text-muted">
-            Uptime monitoring, disk alerts, and backup verification.
-          </p>
-          <div class="price-tag fw-bold">€39 – €79 / month</div>
-        </div>
-      </div>
-    </div>
-
+    {% for item in grouped_services.care_plan %}
     <div class="col-md-6">
       <div class="card service-card h-100 border-0 shadow-sm position-relative">
+        {% if item.badge_text %}
         <span class="badge bg-primary position-absolute top-0 end-0 m-3">
-          Most Selected
+          {{ item.badge_text }}
         </span>
+        {% endif %}
         <div class="card-body">
-          <i class="bi bi-shield-check display-6 text-warning mb-3" aria-hidden="true"></i>
-          <h3 class="h5">Full Stability Care</h3>
-          <p class="small text-muted">
-            Priority support and structured preventative maintenance.
-          </p>
-          <div class="price-tag fw-bold">€120 – €240 / month</div>
+          <i class="bi {{ item.icon_class }} display-6 mb-3" aria-hidden="true"></i>
+          <h3 class="h5">{{ item.title }}</h3>
+          <p class="small text-muted">{{ item.description }}</p>
+          <div class="price-tag fw-bold">{{ item.price_label }}</div>
         </div>
       </div>
     </div>
-
+    {% endfor %}
   </div>
 </section>
 
@@ -383,17 +299,16 @@
     Advanced Linux &amp; Infrastructure Audit
   </h2>
 
-  <div class="card service-card border-0 shadow-sm mx-auto" style="max-width: 650px;">
+  {% for item in grouped_services.audit %}
+  <div class="card service-card border-0 shadow-sm mx-auto mb-3" style="max-width: 650px;">
     <div class="card-body text-center p-4">
-      <i class="bi bi-terminal display-5 text-dark mb-3" aria-hidden="true"></i>
-      <h3 class="h5">Linux Server Health Audit</h3>
-      <p class="small text-muted">
-        Security hardening, container reliability, performance analysis, and backup integrity validation.
-        Delivered by a Linux-certified engineer (<strong>LPIC-1</strong>, <strong>CompTIA Linux+</strong>).
-      </p>
-      <div class="price-tag fw-bold">€300 – €900</div>
+      <i class="bi {{ item.icon_class }} display-5 mb-3" aria-hidden="true"></i>
+      <h3 class="h5">{{ item.title }}</h3>
+      <p class="small text-muted">{{ item.description }}</p>
+      <div class="price-tag fw-bold">{{ item.price_label }}</div>
     </div>
   </div>
+  {% endfor %}
 </section>
 
 

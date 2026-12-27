@@ -11,6 +11,20 @@
             flex: 1 0 auto;
         }
 
+        /* Preserve natural aspect ratio when width/height attributes are present */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .card-img-top.featured-project-img {
+            aspect-ratio: 16 / 10;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            background-color: #f8fafc;
+        }
+
         /* Accessibility: skip link & keyboard focus ring */
         .skip-link {
             position: fixed;

@@ -16,7 +16,7 @@ from app.config import RECAPTCHA_SITE_KEY
 from . import app, mail
 from .extensions import db
 from .forms import AdminActionForm, BlogPostForm, ContactForm, PodcastEpisodeForm, RssImportForm
-from .models import BlogPost, PageViewStat, PodcastEpisode, Project
+from .models import BlogPost, PageViewStat, PodcastEpisode, Project, SiteSetting
 from .projects_data import (
     CUSTOM_PROJECTS,
     DETAIL_PROJECTS,
@@ -225,12 +225,20 @@ def contact():
 
     return render_template("contact.html", title='Contact', form=form, RECAPTCHA_SITE_KEY=RECAPTCHA_SITE_KEY)
 
+def _get_bool_setting(key: str, default: bool = True) -> bool:
+    row = db.session.get(SiteSetting, key)
+    if row is None:
+        return default
+    return row.value.lower() == "true"
+
+
 @app.route('/services')
 def services():
     return render_template(
         'services.html',
         title='IT Stability Services',
         faqs=SERVICES_FAQ,
+        show_german_summary=_get_bool_setting("show_services_german_summary", default=True),
         extra_jsonld=[professional_service_jsonld(), faq_jsonld(SERVICES_FAQ)],
     )
 
@@ -842,6 +850,52 @@ def admin_analytics():
         daily_totals=daily_totals,
         page_seo=page_seo,
     )
+
+
+@app.route("/admin/settings")
+@login_required
+@roles_required("admin")
+def admin_settings():
+    action_form = AdminActionForm()
+    show_german = _get_bool_setting("show_services_german_summary", default=True)
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Site Settings",
+            "description": "Manage site-wide toggles.",
+            "path": "/admin/settings",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/settings",
+    )
+    return render_template(
+        "admin/settings.html",
+        action_form=action_form,
+        show_german_summary=show_german,
+        page_seo=page_seo,
+    )
+
+
+@app.route("/admin/settings/toggle-german", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_toggle_german_summary():
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    current = _get_bool_setting("show_services_german_summary", default=True)
+    new_val = not current
+    row = db.session.get(SiteSetting, "show_services_german_summary")
+    if row is None:
+        db.session.add(SiteSetting(key="show_services_german_summary", value="true" if new_val else "false"))
+    else:
+        row.value = "true" if new_val else "false"
+    db.session.commit()
+    flash(
+        f"German summary on /services is now {'visible' if new_val else 'hidden'}.",
+        "info",
+    )
+    return redirect(url_for("admin_settings"))
 
 
 @app.route("/message-sent")

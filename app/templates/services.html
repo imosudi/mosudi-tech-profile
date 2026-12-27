@@ -16,9 +16,11 @@
       <a href="{{ url_for('contact') }}" class="btn btn-warning btn-lg fw-semibold px-4">
         Request Assistance
       </a>
+      {% if show_german_summary %}
       <a href="#german-summary" class="btn btn-outline-light btn-lg px-4">
         Kurzübersicht (DE)
       </a>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -395,25 +397,24 @@
 </section>
 
 
-<!-- GERMAN SUMMARY (DRAFT FOR REVIEW) -->
+<!-- GERMAN SUMMARY -->
+{% if show_german_summary %}
 <section id="german-summary" class="py-5 bg-light rounded-4 px-3 px-md-4 mb-5" lang="de">
   <div class="container" style="max-width: 820px;">
     <h2 class="h4 fw-semibold mb-2">Kurzübersicht auf Deutsch (Wien)</h2>
-    <div class="alert alert-warning small" role="note">
-      <strong>Entwurf: bitte vor Veröffentlichung sprachlich prüfen lassen.</strong>
-      (Arbeitssprache: Englisch; Deutsch für erste Abstimmung.)
-    </div>
-    <p class="mb-2">
-      Zuverlässige IT-Unterstützung für kleine und mittlere Unternehmen (KMU) in Wien mit klaren Paketpreisen:
+    <p class="mb-3">
+      Zuverlässige IT-Unterstützung für kleine und mittlere Unternehmen (KMU) in Wien mit klaren Paketpreisen
+      (Arbeitssprache ist Englisch; erste Abstimmungen sind auch auf Deutsch möglich):
     </p>
-    <ul class="small mb-3">
-      <li><strong>Soforthilfe:</strong> WLAN-Stabilisierung (€120–€220), Internet-Ausfälle beheben (€140 fix), NAS/Ordnerfreigaben (€120).</li>
-      <li><strong>Stabilitätspakete:</strong> Netzwerk-Stabilität (€380–€650), E-Mail-Zustellbarkeit / SPF &amp; DKIM (€280–€520), automatische Backups (€420 Setup), sicheres VPN (€320–€600).</li>
-      <li><strong>Betreuungspakete:</strong> Monitoring Care (€39–€79/Monat), Full Stability Care (€120–€240/Monat).</li>
-      <li><strong>Linux-Server-Audit:</strong> €300–€900 (LPIC-1, CompTIA Linux+).</li>
+    <ul class="small mb-0">
+      <li><strong>Soforthilfe:</strong> WLAN-Stabilisierung (120–220 €), Behebung von Internet-Ausfällen (140 € pauschal), NAS- und Ordnerfreigaben (120 €).</li>
+      <li><strong>Stabilitätspakete:</strong> Netzwerk-Stabilität (380–650 €), E-Mail-Zustellbarkeit / SPF &amp; DKIM (280–520 €), automatische Backups (420 € Einrichtung), sicheres VPN (320–600 €).</li>
+      <li><strong>Betreuungspakete:</strong> Monitoring Care (39–79 €/Monat), Full Stability Care (120–240 €/Monat).</li>
+      <li><strong>Linux-Server-Audit:</strong> 300–900 € (LPIC-1, CompTIA Linux+).</li>
     </ul>
   </div>
 </section>
+{% endif %}
 
 
 <!-- FAQ -->

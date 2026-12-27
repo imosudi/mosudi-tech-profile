@@ -65,6 +65,14 @@
         </li>
 
         <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'admin_settings' %}active{% endif %}"
+             {% if request.endpoint == 'admin_settings' %}aria-current="page"{% endif %}
+             href="{{ url_for('admin_settings') }}">
+            <i class="bi bi-sliders me-1" aria-hidden="true"></i>Settings
+          </a>
+        </li>
+
+        <li class="nav-item">
           <a class="nav-link" href="{{ url_for('project_detail', slug='inside-digital-systems') }}">
             <i class="bi bi-play-btn me-1" aria-hidden="true"></i>Public Podcast
           </a>

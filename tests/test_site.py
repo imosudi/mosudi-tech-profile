@@ -416,6 +416,20 @@ def test_blog_rss_and_cookieless_analytics(client):
         assert client.get("/admin/blog").status_code == 200
         an_resp = client.get("/admin/analytics")
         assert an_resp.status_code == 200 and b"/blog" in an_resp.data
+
+        # Verify cleaned German summary & admin toggle on /services
+        svc_on = client.get("/services").data.decode()
+        assert "Kurzübersicht auf Deutsch" in svc_on
+        assert "Entwurf:" not in svc_on
+        assert "140 € pauschal" in svc_on
+
+        assert client.get("/admin/settings").status_code == 200
+        client.post("/admin/settings/toggle-german", follow_redirects=True)
+        svc_off = client.get("/services").data.decode()
+        assert "Kurzübersicht auf Deutsch" not in svc_off
+        assert "#german-summary" not in svc_off
+        client.post("/admin/settings/toggle-german", follow_redirects=True)
+        assert "Kurzübersicht auf Deutsch" in client.get("/services").data.decode()
     finally:
         with app.app_context():
             row = db.session.get(BlogPost, post_id)

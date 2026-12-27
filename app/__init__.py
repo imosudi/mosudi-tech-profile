@@ -7,7 +7,7 @@ from flask_mail import Mail
 from flask_moment import Moment
 from .extensions import db
 from .forms import AdminLoginForm
-from .models import BlogPost, PageViewStat, PodcastEpisode, Role, User
+from .models import BlogPost, PageViewStat, PodcastEpisode, Role, SiteSetting, User
 from .config import Config
 from .projects_data import get_project_by_slug
 from .seo import resolve_seo, person_jsonld, website_jsonld, SITE_URL

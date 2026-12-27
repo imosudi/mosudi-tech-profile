@@ -79,3 +79,9 @@ class PageViewStat(db.Model):
     view_date = db.Column(db.String(10), nullable=False)  # YYYY-MM-DD (UTC)
     hits = db.Column(db.Integer, nullable=False, default=0)
     __table_args__ = (db.UniqueConstraint("path", "view_date", name="uq_pageview_path_date"),)
+
+
+class SiteSetting(db.Model):
+    """Simple key-value store for admin-toggled site options."""
+    key = db.Column(db.String(80), primary_key=True)
+    value = db.Column(db.String(255), nullable=False)

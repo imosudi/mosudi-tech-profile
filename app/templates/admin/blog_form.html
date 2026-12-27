@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h3 fw-bold mb-0">{{ 'Edit Post' if post else 'New Blog Post' }}</h1>
+      <a href="{{ url_for('admin_blog_list') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Posts
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.title.label(class="form-label fw-semibold") }}
+            {{ form.title(class="form-control", placeholder="e.g. Hardening Linux Servers for Small Offices") }}
+            {% if form.title.errors %}
+              <div class="text-danger small mt-1">{{ form.title.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.slug.label(class="form-label fw-semibold") }}
+            {{ form.slug(class="form-control", placeholder="hardening-linux-servers") }}
+            {% if form.slug.errors %}
+              <div class="text-danger small mt-1">{{ form.slug.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.summary.label(class="form-label fw-semibold") }}
+            {{ form.summary(class="form-control", rows="2") }}
+            {% if form.summary.errors %}
+              <div class="text-danger small mt-1">{{ form.summary.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.body.label(class="form-label fw-semibold") }}
+            {{ form.body(class="form-control", rows="10", placeholder="Separate paragraphs with a blank line...") }}
+            {% if form.body.errors %}
+              <div class="text-danger small mt-1">{{ form.body.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.is_published(class="form-check-input") }}
+            {{ form.is_published.label(class="form-check-label fw-semibold") }}
+          </div>
+
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary px-4") }}
+            <a href="{{ url_for('admin_blog_list') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -72,6 +72,18 @@ PAGE_META: dict[str, dict] = {
         "lastmod": DEFAULT_LASTMOD,
         "include_in_sitemap": True,
     },
+    "blog_index": {
+        "title": "Blog & Notes",
+        "description": (
+            "Engineering notes and articles by Isiaka Mosudi on Linux infrastructure, networking, "
+            "IoT, and edge systems."
+        ),
+        "path": "/blog",
+        "priority": "0.8",
+        "changefreq": "weekly",
+        "lastmod": DEFAULT_LASTMOD,
+        "include_in_sitemap": True,
+    },
     "portfolio": {
         "title": "Portfolio & CV",
         "description": (

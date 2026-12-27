@@ -6,10 +6,10 @@ Recorded under the Prompting Rule (27 December 2026).
 
 - **2026-12-27 — `/impressum` & `/privacy` (Option B):** Keep the current general wording for now until exact Austrian legal/registration details, hosting provider/country, and retention periods are ready to add.
 - **2026-12-27 — `/contact` AWS SES test & reply time (Option B):** Skip live AWS SES test email for now; keep `"Usually within 1–2 business days"`.
+- **2026-12-27 — `/blog` & Analytics (Options B & C):** Build `/blog` + RSS (`/blog/feed.xml` + `/admin/blog`) and add privacy-respecting cookieless aggregate analytics (`/admin/analytics`, disclosed in `/privacy`).
 
 ## Pending Owner Decisions
 
 - **`/services` German summary (`Kurzübersicht auf Deutsch`):** Awaiting choice (Keep live / Replace with reviewed text / Hide until reviewed).
-- **`/blog` & Analytics:** Awaiting choice (Leave unbuilt & analytics off / Build `/blog` + RSS / Add analytics).
 - **Project dates, metrics, and GitHub links:** Optional updates in `app/projects_data.py` and `app/templates/projects/` (e.g. reconciling Ubuntu `14.04.4 LTS` vs `18.04 LTS` on `/icinga2-monitoring-system`).
 - **Server / Production items:** Apply `deploy/apache-security-headers.conf`, fix `instance/` permissions on `adhocserver`, add `GOOGLE_SITE_VERIFICATION` token to `app/.env`, and decide whether to keep `app/static/Lassra images-20251022T083715Z-1-001.zip` public.

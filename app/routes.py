@@ -3,18 +3,20 @@ import re
 import time
 import urllib.request
 from collections import defaultdict, deque
-from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
+from email.utils import format_datetime, parsedate_to_datetime
 from xml.etree.ElementTree import Element, SubElement, fromstring, tostring
 from flask import Response, abort, render_template, redirect, request, url_for, flash
 from flask_mail import Message
 from flask_security import login_required, roles_required
+from sqlalchemy import func
 from werkzeug.utils import secure_filename
 
 from app.config import RECAPTCHA_SITE_KEY
 from . import app, mail
 from .extensions import db
-from .forms import AdminActionForm, ContactForm, PodcastEpisodeForm, RssImportForm
-from .models import PodcastEpisode, Project
+from .forms import AdminActionForm, BlogPostForm, ContactForm, PodcastEpisodeForm, RssImportForm
+from .models import BlogPost, PageViewStat, PodcastEpisode, Project
 from .projects_data import (
     CUSTOM_PROJECTS,
     DETAIL_PROJECTS,
@@ -98,7 +100,16 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    all_entries = get_sitemap_entries(extra_entries=get_project_sitemap_entries(SITE_URL))
+    blog_entries = [
+        {
+            "loc": f"{SITE_URL}/blog/{p.slug}",
+            "lastmod": (p.updated_at or p.published_at or datetime.now(timezone.utc)).strftime("%Y-%m-%d"),
+            "changefreq": "monthly",
+            "priority": "0.6",
+        }
+        for p in BlogPost.query.filter_by(is_published=True).all()
+    ]
+    all_entries = get_sitemap_entries(extra_entries=get_project_sitemap_entries(SITE_URL) + blog_entries)
     for entry in all_entries:
         url_el = SubElement(urlset, "url")
         SubElement(url_el, "loc").text = entry["loc"]
@@ -347,6 +358,73 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/blog")
+def blog_index():
+    posts = (
+        BlogPost.query.filter_by(is_published=True)
+        .order_by(BlogPost.published_at.desc(), BlogPost.id.desc())
+        .all()
+    )
+    return render_template("blog/index.html", posts=posts)
+
+
+@app.route("/blog/<slug>")
+def blog_post(slug: str):
+    post = BlogPost.query.filter_by(slug=slug, is_published=True).first()
+    if not post:
+        abort(404)
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": post.title,
+            "description": post.summary,
+            "path": f"/blog/{post.slug}",
+            "og_type": "article",
+        },
+        fallback_path=f"/blog/{post.slug}",
+    )
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": post.title,
+        "description": post.summary,
+        "datePublished": (post.published_at or post.created_at or datetime.now(timezone.utc)).strftime("%Y-%m-%d"),
+        "author": {"@type": "Person", "name": "Isiaka Mosudi", "url": SITE_URL},
+        "mainEntityOfPage": f"{SITE_URL}/blog/{post.slug}",
+    }
+    return render_template("blog/post.html", post=post, page_seo=page_seo, extra_jsonld=[article_ld])
+
+
+@app.route("/blog/feed.xml")
+def blog_rss():
+    rss = Element("rss", version="2.0")
+    channel = SubElement(rss, "channel")
+    SubElement(channel, "title").text = "Isiaka Mosudi: Blog & Notes"
+    SubElement(channel, "link").text = f"{SITE_URL}/blog"
+    SubElement(channel, "description").text = (
+        "Engineering notes and articles by Isiaka Mosudi on Linux infrastructure, networking, IoT, and edge systems."
+    )
+    SubElement(channel, "language").text = "en-gb"
+
+    posts = (
+        BlogPost.query.filter_by(is_published=True)
+        .order_by(BlogPost.published_at.desc(), BlogPost.id.desc())
+        .limit(25)
+        .all()
+    )
+    for post in posts:
+        item = SubElement(channel, "item")
+        SubElement(item, "title").text = post.title
+        link = f"{SITE_URL}/blog/{post.slug}"
+        SubElement(item, "link").text = link
+        SubElement(item, "guid").text = link
+        SubElement(item, "description").text = post.summary
+        pub_dt = (post.published_at or post.created_at or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
+        SubElement(item, "pubDate").text = format_datetime(pub_dt)
+
+    return Response(tostring(rss, encoding="utf-8", xml_declaration=True), mimetype="application/rss+xml; charset=utf-8")
+
+
 def _save_uploaded_video(file_storage) -> str | None:
     if not file_storage or not file_storage.filename:
         return None
@@ -592,6 +670,178 @@ def admin_podcast_delete(episode_id: int):
     db.session.commit()
     flash(f"Deleted episode: {title}", "info")
     return redirect(url_for("admin_podcast_list"))
+
+
+def _slugify(text: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-") or "post"
+    return base[:160]
+
+
+@app.route("/admin/blog")
+@login_required
+@roles_required("admin")
+def admin_blog_list():
+    posts = BlogPost.query.order_by(BlogPost.created_at.desc(), BlogPost.id.desc()).all()
+    action_form = AdminActionForm()
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Blog Admin",
+            "description": "Manage blog posts on mioemi.com.",
+            "path": "/admin/blog",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/blog",
+    )
+    return render_template("admin/blog_list.html", posts=posts, action_form=action_form, page_seo=page_seo)
+
+
+@app.route("/admin/blog/new", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_blog_new():
+    form = BlogPostForm()
+    if form.validate_on_submit():
+        raw_slug = (form.slug.data or "").strip() or form.title.data
+        slug = _slugify(raw_slug)
+        if BlogPost.query.filter_by(slug=slug).first():
+            slug = f"{slug}-{int(time.time())}"
+        is_pub = bool(form.is_published.data)
+        post = BlogPost(
+            title=form.title.data.strip(),
+            slug=slug,
+            summary=form.summary.data.strip(),
+            body=form.body.data.strip(),
+            is_published=is_pub,
+            published_at=datetime.now(timezone.utc) if is_pub else None,
+        )
+        db.session.add(post)
+        db.session.commit()
+        flash(f"Saved post: {post.title}", "success")
+        return redirect(url_for("admin_blog_list"))
+
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "New Blog Post",
+            "description": "Create a blog post.",
+            "path": "/admin/blog/new",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/blog/new",
+    )
+    return render_template("admin/blog_form.html", form=form, post=None, page_seo=page_seo)
+
+
+@app.route("/admin/blog/<int:post_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required("admin")
+def admin_blog_edit(post_id: int):
+    post = db.session.get(BlogPost, post_id)
+    if not post:
+        abort(404)
+    form = BlogPostForm(obj=post)
+    if form.validate_on_submit():
+        post.title = form.title.data.strip()
+        raw_slug = (form.slug.data or "").strip() or post.title
+        candidate_slug = _slugify(raw_slug)
+        existing = BlogPost.query.filter_by(slug=candidate_slug).first()
+        if not existing or existing.id == post.id:
+            post.slug = candidate_slug
+        post.summary = form.summary.data.strip()
+        post.body = form.body.data.strip()
+        now_pub = bool(form.is_published.data)
+        if now_pub and not post.published_at:
+            post.published_at = datetime.now(timezone.utc)
+        post.is_published = now_pub
+        db.session.commit()
+        flash(f"Updated post: {post.title}", "success")
+        return redirect(url_for("admin_blog_list"))
+
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": f"Edit: {post.title}",
+            "description": "Edit blog post.",
+            "path": f"/admin/blog/{post.id}/edit",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path=f"/admin/blog/{post.id}/edit",
+    )
+    return render_template("admin/blog_form.html", form=form, post=post, page_seo=page_seo)
+
+
+@app.route("/admin/blog/<int:post_id>/toggle", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_blog_toggle(post_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    post = db.session.get(BlogPost, post_id)
+    if not post:
+        abort(404)
+    post.is_published = not post.is_published
+    if post.is_published and not post.published_at:
+        post.published_at = datetime.now(timezone.utc)
+    db.session.commit()
+    flash(f"Post '{post.title}' is now {'published' if post.is_published else 'draft'}.", "info")
+    return redirect(url_for("admin_blog_list"))
+
+
+@app.route("/admin/blog/<int:post_id>/delete", methods=["POST"])
+@login_required
+@roles_required("admin")
+def admin_blog_delete(post_id: int):
+    form = AdminActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+    post = db.session.get(BlogPost, post_id)
+    if not post:
+        abort(404)
+    title = post.title
+    db.session.delete(post)
+    db.session.commit()
+    flash(f"Deleted post: {title}", "info")
+    return redirect(url_for("admin_blog_list"))
+
+
+@app.route("/admin/analytics")
+@login_required
+@roles_required("admin")
+def admin_analytics():
+    total_hits = db.session.query(func.coalesce(func.sum(PageViewStat.hits), 0)).scalar() or 0
+    top_pages = (
+        db.session.query(PageViewStat.path, func.sum(PageViewStat.hits).label("total"))
+        .group_by(PageViewStat.path)
+        .order_by(func.sum(PageViewStat.hits).desc())
+        .limit(30)
+        .all()
+    )
+    daily_totals = (
+        db.session.query(PageViewStat.view_date, func.sum(PageViewStat.hits).label("total"))
+        .group_by(PageViewStat.view_date)
+        .order_by(PageViewStat.view_date.desc())
+        .limit(30)
+        .all()
+    )
+    page_seo = resolve_seo(
+        None,
+        override={
+            "title": "Analytics",
+            "description": "Privacy-respecting aggregate pageview statistics.",
+            "path": "/admin/analytics",
+            "robots": "noindex, nofollow",
+        },
+        fallback_path="/admin/analytics",
+    )
+    return render_template(
+        "admin/analytics.html",
+        total_hits=total_hits,
+        top_pages=top_pages,
+        daily_totals=daily_totals,
+        page_seo=page_seo,
+    )
 
 
 @app.route("/message-sent")

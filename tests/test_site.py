@@ -27,6 +27,7 @@ STATIC_PUBLIC_ROUTES = [
     "/point-to-point",
     "/impressum",
     "/privacy",
+    "/blog",
 ]
 
 ALL_PUBLIC_ROUTES = STATIC_PUBLIC_ROUTES + [f"/projects/{p['slug']}" for p in DETAIL_PROJECTS]
@@ -361,3 +362,66 @@ def test_google_site_verification_meta_hook(client):
         assert '<meta name="google-site-verification" content="gsc-demo-token-123">' in html
     finally:
         app.config["GOOGLE_SITE_VERIFICATION"] = prev
+
+
+def test_blog_rss_and_cookieless_analytics(client):
+    from datetime import datetime, timezone
+    from flask_security import hash_password
+    from app import db, user_datastore
+    from app.models import BlogPost, PageViewStat
+
+    # /blog and /blog/feed.xml work even with zero posts
+    assert client.get("/blog").status_code == 200
+    rss_resp = client.get("/blog/feed.xml")
+    assert rss_resp.status_code == 200
+    assert "application/rss+xml" in rss_resp.content_type
+    ET.fromstring(rss_resp.data)
+
+    # Cookieless analytics recorded a view for /blog without setting cookies
+    assert not rss_resp.headers.getlist("Set-Cookie")
+    with app.app_context():
+        stat = PageViewStat.query.filter_by(path="/blog").first()
+        assert stat is not None and stat.hits >= 1
+
+        # Create admin + published blog post and verify /blog/<slug>, RSS, sitemap, and /admin/analytics
+        admin_role = user_datastore.find_or_create_role(name="admin")
+        u = user_datastore.find_user(email="pytest-blog@example.com")
+        if not u:
+            u = user_datastore.create_user(
+                email="pytest-blog@example.com",
+                password=hash_password("TestPass123!"),
+                confirmed_at=datetime.now(timezone.utc),
+            )
+        user_datastore.add_role_to_user(u, admin_role)
+        post = BlogPost(
+            title="Test Note: Linux Hardening",
+            slug="test-note-linux-hardening",
+            summary="Short test summary for blog post.",
+            body="First paragraph.\n\nSecond paragraph.",
+            is_published=True,
+            published_at=datetime.now(timezone.utc),
+        )
+        db.session.add(post)
+        db.session.commit()
+        post_id = post.id
+
+    try:
+        p_resp = client.get("/blog/test-note-linux-hardening")
+        assert p_resp.status_code == 200 and b"Second paragraph." in p_resp.data
+        assert b"test-note-linux-hardening" in client.get("/blog/feed.xml").data
+        assert b"/blog/test-note-linux-hardening" in client.get("/sitemap.xml").data
+
+        app.config["WTF_CSRF_ENABLED"] = False
+        client.post("/login", data={"email": "pytest-blog@example.com", "password": "TestPass123!"})
+        assert client.get("/admin/blog").status_code == 200
+        an_resp = client.get("/admin/analytics")
+        assert an_resp.status_code == 200 and b"/blog" in an_resp.data
+    finally:
+        with app.app_context():
+            row = db.session.get(BlogPost, post_id)
+            if row:
+                db.session.delete(row)
+            usr = user_datastore.find_user(email="pytest-blog@example.com")
+            if usr:
+                user_datastore.delete_user(usr)
+            db.session.commit()

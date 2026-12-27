@@ -58,3 +58,24 @@ class PodcastEpisode(db.Model):
             "display_order": self.display_order,
             "is_published": self.is_published,
         }
+
+
+class BlogPost(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(180), unique=True, nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    summary = db.Column(db.String(400), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    is_published = db.Column(db.Boolean, nullable=False, default=False)
+    published_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class PageViewStat(db.Model):
+    """Privacy-respecting, cookieless daily aggregate counter (no IPs, no user agents)."""
+    id = db.Column(db.Integer, primary_key=True)
+    path = db.Column(db.String(255), nullable=False)
+    view_date = db.Column(db.String(10), nullable=False)  # YYYY-MM-DD (UTC)
+    hits = db.Column(db.Integer, nullable=False, default=0)
+    __table_args__ = (db.UniqueConstraint("path", "view_date", name="uq_pageview_path_date"),)

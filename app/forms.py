@@ -111,3 +111,15 @@ class RssImportForm(FlaskForm):
     )
     publish_imported = BooleanField("Publish imported episodes immediately", default=False)
     submit = SubmitField("Import from RSS")
+
+
+class BlogPostForm(FlaskForm):
+    title = StringField("Post Title", validators=[DataRequired(), Length(min=3, max=200)])
+    slug = StringField(
+        "URL Slug (optional, auto-generated if blank)",
+        validators=[Optional(), Length(max=180)],
+    )
+    summary = TextAreaField("Summary (1–2 sentences)", validators=[DataRequired(), Length(min=10, max=400)])
+    body = TextAreaField("Article Body (plain text / paragraphs)", validators=[DataRequired(), Length(min=20)])
+    is_published = BooleanField("Publish on /blog", default=False)
+    submit = SubmitField("Save Post")

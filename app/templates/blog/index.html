@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 880px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Blog &amp; Notes</h1>
+        <p class="text-muted mb-0">
+          Engineering notes on Linux infrastructure, networking, IoT, and edge systems.
+        </p>
+      </div>
+      <a href="{{ url_for('blog_rss') }}" class="btn btn-outline-warning btn-sm fw-semibold">
+        <i class="bi bi-rss me-1" aria-hidden="true"></i>RSS Feed
+      </a>
+    </div>
+
+    {% if posts %}
+      <div class="d-flex flex-column gap-4">
+        {% for post in posts %}
+        <article class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <p class="small text-muted mb-1">
+              <time datetime="{{ (post.published_at or post.created_at).strftime('%Y-%m-%d') }}">
+                {{ (post.published_at or post.created_at).strftime('%d %B %Y') }}
+              </time>
+            </p>
+            <h2 class="h4 fw-bold mb-2">
+              <a href="{{ url_for('blog_post', slug=post.slug) }}" class="text-decoration-none text-dark">
+                {{ post.title }}
+              </a>
+            </h2>
+            <p class="text-muted mb-3">{{ post.summary }}</p>
+            <a href="{{ url_for('blog_post', slug=post.slug) }}" class="btn btn-outline-primary btn-sm">
+              Read Article &rarr;
+            </a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-5 text-center">
+          <i class="bi bi-journal-text display-5 text-primary mb-3" aria-hidden="true"></i>
+          <h2 class="h5 fw-semibold mb-2">Notes &amp; Articles Coming Soon</h2>
+          <p class="text-muted mb-3">
+            No articles have been published yet. Subscribe via RSS or check back soon.
+          </p>
+          <a href="{{ url_for('blog_rss') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-rss me-1" aria-hidden="true"></i>Subscribe to RSS
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

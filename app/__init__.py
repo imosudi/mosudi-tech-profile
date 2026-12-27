@@ -7,7 +7,7 @@ from flask_mail import Mail
 from flask_moment import Moment
 from .extensions import db
 from .forms import AdminLoginForm
-from .models import PodcastEpisode, Role, User
+from .models import BlogPost, PageViewStat, PodcastEpisode, Role, User
 from .config import Config
 from .projects_data import get_project_by_slug
 from .seo import resolve_seo, person_jsonld, website_jsonld, SITE_URL
@@ -86,6 +86,25 @@ def apply_security_and_cache_headers(response):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         else:
             response.headers.setdefault("Cache-Control", "public, max-age=86400")
+
+    # Privacy-respecting cookieless daily pageview aggregate (no IPs, no user agents)
+    if (
+        request.method == "GET"
+        and response.status_code == 200
+        and response.mimetype == "text/html"
+        and not request.path.startswith(("/static/", "/admin", "/login", "/register", "/reset", "/confirm", "/change", "/logout"))
+        and request.headers.get("Purpose", "").lower() != "prefetch"
+    ):
+        try:
+            today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            stat = PageViewStat.query.filter_by(path=request.path, view_date=today).first()
+            if stat:
+                stat.hits += 1
+            else:
+                db.session.add(PageViewStat(path=request.path, view_date=today, hits=1))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
     return response
 

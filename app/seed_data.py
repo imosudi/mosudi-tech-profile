@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from .extensions import db
-from .models import GalleryPhoto, PodcastEpisode, ProjectEntry, ServiceFaq, ServiceOffering
+from .models import BlogPost, GalleryPhoto, PodcastEpisode, ProjectEntry, ServiceFaq, ServiceOffering
 from .projects_data import DETAIL_PROJECTS, get_project_by_slug
 
 GALLERY_SECTIONS: list[tuple[str, str, str, list[tuple[str, int, int]]]] = [
@@ -225,6 +227,74 @@ INITIAL_FAQS: list[tuple[str, str]] = [
 ]
 
 
+INITIAL_BLOG_POSTS: list[dict] = [
+    {
+        "slug": "why-edge-ai-must-stay-cool",
+        "title": "Why Edge AI Must Stay Cool",
+        "published_at": datetime(2026, 12, 23, 18, 0, tzinfo=timezone.utc),
+        "summary": (
+            "Inside Digital Systems: deciding when intelligence belongs beside the sensor "
+            "instead of in the cloud, and why thermal limits shape real-world edge AI."
+        ),
+        "body": (
+            "Many teams assume the cloud is always the best place to run AI because data centres offer "
+            "huge compute capacity. Yet for cameras, industrial sensors, and vehicles, round-trip network "
+            "latency, bandwidth costs, offline resilience, and data privacy often favour running inference "
+            "directly beside the sensor.\n\n"
+            "Local processing acts as a filter: instead of streaming continuous raw video off-site, an edge "
+            "node can keep sensitive frames local and forward only verified events or summaries. That "
+            "architecture also allows essential monitoring to continue when the internet connection drops.\n\n"
+            "The catch is physics. AI workloads consume power and generate heat, and in sealed industrial "
+            "or outdoor enclosures heat has nowhere easy to escape. When a processor throttles to protect "
+            "itself, the device placed nearby for speed slows down under load. Resilient systems combine "
+            "edge and cloud, respect thermal and power limits, and fail explicitly rather than silently."
+        ),
+    },
+    {
+        "slug": "mqtt-how-small-devices-talk-without-shouting",
+        "title": "MQTT: How Small Devices Talk Without Shouting",
+        "published_at": datetime(2026, 12, 26, 18, 0, tzinfo=timezone.utc),
+        "summary": (
+            "Inside Digital Systems: how publish/subscribe messaging, brokers, last-will notices, "
+            "and QoS trade-offs let low-power devices communicate reliably over unreliable links."
+        ),
+        "body": (
+            "Small sensors and meters rarely have power or bandwidth to waste on heavy, constant "
+            "connections. MQTT was created in 1999 by Andy Stanford-Clark and Arlen Nipper for "
+            "expensive, intermittent satellite links, where every byte had to earn its place.\n\n"
+            "Instead of direct device-to-device calls, MQTT uses a publish/subscribe model through a "
+            "central broker: sensors publish readings to structured topics, and dashboards, databases, or "
+            "alarms subscribe to the topics they care about. Keep-alive heartbeats, retained last-known "
+            "values, and last-will messages help systems stay responsive when links drop.\n\n"
+            "MQTT also makes reliability trade-offs explicit across Quality of Service levels 0, 1, and 2, "
+            "from fire-and-forget telemetry to higher-overhead delivery guarantees. Even with a lightweight "
+            "protocol, production deployments still require authentication, topic authorisation, and "
+            "transport encryption."
+        ),
+    },
+    {
+        "slug": "chicken-coop-and-fish-pond-integrated-farm-system",
+        "title": "Chicken Coop and Fish Pond: An Integrated Farm System",
+        "published_at": datetime(2026, 12, 26, 19, 0, tzinfo=timezone.utc),
+        "summary": (
+            "Inside Digital Systems: using a real-world integrated farm to illustrate producers, "
+            "processors, consumers, feedback loops, and failure limits in systems engineering."
+        ),
+        "body": (
+            "Systems thinking becomes much clearer when you step outside software and look at a physical "
+            "loop. An integrated chicken coop and fish pond pairs two subsystems so the output of one "
+            "supports the other.\n\n"
+            "Every dependable system shares the same building blocks: producers, processors, consumers, "
+            "and feedback signals that keep load within safe operating limits. When one stage drifts out "
+            "of balance, the whole loop feels the strain.\n\n"
+            "Seeing those boundaries in an everyday setting makes it easier to design resilient digital "
+            "infrastructure: measure behaviour, close the feedback loop, and respect capacity limits "
+            "before a small imbalance cascades."
+        ),
+    },
+]
+
+
 def seed_all_defaults() -> None:
     if PodcastEpisode.query.first() is None:
         ids_project = get_project_by_slug("inside-digital-systems")
@@ -309,6 +379,19 @@ def seed_all_defaults() -> None:
                     answer=a,
                     display_order=idx * 10,
                     is_published=True,
+                )
+            )
+
+    if BlogPost.query.first() is None:
+        for post in INITIAL_BLOG_POSTS:
+            db.session.add(
+                BlogPost(
+                    slug=post["slug"],
+                    title=post["title"],
+                    summary=post["summary"],
+                    body=post["body"],
+                    is_published=True,
+                    published_at=post["published_at"],
                 )
             )
 

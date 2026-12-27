@@ -40,17 +40,62 @@
           </a>
         </li>
 
+        {% set manage_active = request.endpoint and (
+          request.endpoint.startswith('admin_podcast')
+          or request.endpoint.startswith('admin_blog')
+          or request.endpoint.startswith('admin_projects')
+          or request.endpoint.startswith('admin_gallery')
+          or request.endpoint.startswith('admin_services')
+          or request.endpoint.startswith('admin_faq')
+          or request.endpoint == 'admin_portfolio'
+        ) %}
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Manage
+          <a class="nav-link dropdown-toggle {% if manage_active %}active{% endif %}"
+             href="#"
+             id="adminManageDropdown"
+             role="button"
+             data-bs-toggle="dropdown"
+             aria-expanded="false">
+            <i class="bi bi-grid me-1" aria-hidden="true"></i>Manage
           </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-            <li><a class="dropdown-item" href="{{ url_for('admin_podcast_list') }}">Podcast Episodes</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_blog_list') }}">Blog &amp; Notes</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_projects_list') }}">Projects</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_gallery_list') }}">Gallery</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_services_list') }}">Services &amp; FAQs</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_portfolio') }}">Portfolio PDF</a></li>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="adminManageDropdown">
+            <li>
+              <a class="dropdown-item {% if request.endpoint and request.endpoint.startswith('admin_podcast') %}active{% endif %}"
+                 href="{{ url_for('admin_podcast_list') }}">
+                <i class="bi bi-mic me-2" aria-hidden="true"></i>Podcast Episodes
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.endpoint and request.endpoint.startswith('admin_blog') %}active{% endif %}"
+                 href="{{ url_for('admin_blog_list') }}">
+                <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Blog &amp; Notes
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.endpoint and request.endpoint.startswith('admin_projects') %}active{% endif %}"
+                 href="{{ url_for('admin_projects_list') }}">
+                <i class="bi bi-diagram-3 me-2" aria-hidden="true"></i>Projects
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.endpoint and request.endpoint.startswith('admin_gallery') %}active{% endif %}"
+                 href="{{ url_for('admin_gallery_list') }}">
+                <i class="bi bi-images me-2" aria-hidden="true"></i>Gallery
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.endpoint and (request.endpoint.startswith('admin_services') or request.endpoint.startswith('admin_faq')) %}active{% endif %}"
+                 href="{{ url_for('admin_services_list') }}">
+                <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Services &amp; FAQs
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item {% if request.endpoint == 'admin_portfolio' %}active{% endif %}"
+                 href="{{ url_for('admin_portfolio') }}">
+                <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>Portfolio PDF
+              </a>
+            </li>
           </ul>
         </li>
 

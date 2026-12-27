@@ -177,7 +177,7 @@ PAGE_META: dict[str, dict] = {
         "priority": "0.2",
         "changefreq": "yearly",
         "lastmod": DEFAULT_LASTMOD,
-        "include_in_sitemap": True,
+        "include_in_sitemap": False,
     },
     "privacy": {
         "title": "Privacy Policy",

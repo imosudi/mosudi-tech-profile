@@ -353,6 +353,8 @@ def gallery():
 
 @app.route("/impressum")
 def impressum():
+    if not _get_bool_setting("show_impressum", default=False):
+        abort(404)
     return render_template("impressum.html")
 
 

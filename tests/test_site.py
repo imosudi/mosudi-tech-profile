@@ -25,7 +25,6 @@ STATIC_PUBLIC_ROUTES = [
     "/kvm-virtualisation",
     "/network-infrastructure",
     "/point-to-point",
-    "/impressum",
     "/privacy",
     "/blog",
 ]
@@ -75,7 +74,7 @@ def test_sitemap_xml(client):
     locs = {el.text for el in root.iter(f"{ns}loc")}
     assert "https://mioemi.com/" in locs
     assert "https://mioemi.com/services" in locs
-    assert "https://mioemi.com/impressum" in locs
+    assert "https://mioemi.com/impressum" not in locs
     assert "https://mioemi.com/privacy" in locs
     assert "https://mioemi.com/kvm-virtualisation" in locs
     assert "https://mioemi.com/kvm_virtualisation" not in locs
@@ -90,6 +89,7 @@ def test_legacy_kvm_route_redirects_301(client):
 
 
 def test_custom_404(client):
+    assert client.get("/impressum").status_code == 404
     resp = client.get("/definitely-does-not-exist")
     assert resp.status_code == 404
     html = resp.data.decode()

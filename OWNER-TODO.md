@@ -11,6 +11,7 @@ Recorded under the Prompting Rule (27 December 2026).
 - **2026-12-27 — `/impressum` hidden:** Removed `/impressum` from footer and `/sitemap.xml` and gated `/impressum` behind `show_impressum` (default `False` → `404`) per owner instruction.
 - **2026-12-27 — Data Recovery Partner (Datenphoenix, Option A):** Added `#data-recovery` partner card with referral link and `./qrcode.png` on `/services`, plus link from `/contact`.
 - **2026-12-27 — `/projects/inside-digital-systems` tags (Option A):** Simplified Technology Stack tags to `Public RSS Podcast Feed`, `Systems & Network Architecture`, `Webcast Videos`.
+- **2026-12-27 — `/projects/inside-digital-systems` Repository & Demo Links card hidden:** Hidden from public view on `/projects/inside-digital-systems` per owner instruction.
 
 ## Pending Owner Decisions
 

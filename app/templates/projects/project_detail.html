@@ -209,6 +209,7 @@
       </div>
     </div>
 
+    {% if project.slug != 'inside-digital-systems' %}
     <div class="row justify-content-center mb-4">
       <div class="col-lg-10">
         <div class="card border-0 shadow-sm">
@@ -242,6 +243,7 @@
         </div>
       </div>
     </div>
+    {% endif %}
 
     <div class="text-center mt-4">
       <a href="{{ url_for('projects') }}" class="btn btn-outline-primary me-2">

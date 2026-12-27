@@ -150,8 +150,7 @@ DETAIL_PROJECTS: list[dict] = [
         "stack": [
             "Public RSS Podcast Feed",
             "Systems & Network Architecture",
-            "Webcast Videos (1280×720)",
-            "Short-Form Video (9:16)",
+            "Webcast Videos",
         ],
         "features": [
             "Weekly episodes covering networking protocols, edge AI, and distributed systems",

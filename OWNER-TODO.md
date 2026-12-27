@@ -10,6 +10,7 @@ Recorded under the Prompting Rule (27 December 2026).
 - **2026-12-27 — `/services` German summary (Option A + Admin Toggle):** Publish cleaned Austrian-German summary (removing draft warning) and add `/admin/settings` toggle to show/hide it.
 - **2026-12-27 — `/impressum` hidden:** Removed `/impressum` from footer and `/sitemap.xml` and gated `/impressum` behind `show_impressum` (default `False` → `404`) per owner instruction.
 - **2026-12-27 — Data Recovery Partner (Datenphoenix, Option A):** Added `#data-recovery` partner card with referral link and `./qrcode.png` on `/services`, plus link from `/contact`.
+- **2026-12-27 — `/projects/inside-digital-systems` tags (Option A):** Simplified Technology Stack tags to `Public RSS Podcast Feed`, `Systems & Network Architecture`, `Webcast Videos`.
 
 ## Pending Owner Decisions
 

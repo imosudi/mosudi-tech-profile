@@ -513,6 +513,11 @@ def test_unified_admin_modules(client):
             follow_redirects=True,
         )
         assert b"Within 24 hours." in client.get("/contact").data
+        svc_html = client.get("/services").data.decode()
+        assert "datenphoenix.de/?account=ZW8xaTM0ZGpsTWNWelZtRVE1dEJHRlVRajVGY1hOdWZJZ1NOVlptZGk1bz0%3D" in svc_html
+        assert "datenphoenix_qr.png" in svc_html
+        assert client.get("/static/images/datenphoenix_qr.png").status_code == 200
+        assert "#data-recovery" in client.get("/contact").data.decode()
     finally:
         with app.app_context():
             row = db.session.get(ContactEnquiry, eq_id)

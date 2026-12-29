@@ -113,7 +113,7 @@ GALLERY_SECTIONS: list[tuple[str, str, str, list[tuple[str, int, int]]]] = [
     (
         "personal",
         "Personal",
-        "Isiaka Mosudi (Mio) portrait",
+        "Mio portrait",
         [
             ("vienna_winter_portrait.jpg", 1050, 1400),
             ("full_length_winter_portrait.png", 1050, 1400),
@@ -342,6 +342,7 @@ def seed_all_defaults() -> None:
         order = 10
         for sec_key, sec_title, alt_prefix, imgs in GALLERY_SECTIONS:
             for idx, (fname, w, h) in enumerate(imgs, start=1):
+                alt_label = alt_prefix if sec_key == "personal" else f"{alt_prefix} (photo {idx})"
                 db.session.add(
                     GalleryPhoto(
                         section_key=sec_key,
@@ -349,7 +350,7 @@ def seed_all_defaults() -> None:
                         filename=fname,
                         width=w,
                         height=h,
-                        alt_text=f"{alt_prefix} (photo {idx})",
+                        alt_text=alt_label,
                         display_order=order,
                         is_published=True,
                     )

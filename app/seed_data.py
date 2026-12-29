@@ -396,4 +396,8 @@ def seed_all_defaults() -> None:
                 )
             )
 
+    for ph in GalleryPhoto.query.filter_by(section_key="personal").all():
+        if ph.alt_text.startswith("Isiaka Mosudi (Mio) portrait"):
+            ph.alt_text = "Mio portrait"
+
     db.session.commit()
